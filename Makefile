@@ -35,4 +35,14 @@ iec-test:
 	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
 	python3 test/iec_test.py --kernal $(KERNAL) --expect-fast "$(IEC_EXPECT_FAST)"
 
-.PHONY: all clean tools-check dolffydos vice-smoke venv iec-test
+# Stock regression suite: machine-language test programs in VICE (x64sc, 1541 true drive).
+# kernal.bin must reproduce the behaviour recorded from the stock 901227-03 ROM in
+# test/stock/expected.json. STOCK_ARGS=--quick skips the 8 KB and 32 KB files. See
+# docs/STOCK_QUIRKS.md.
+STOCK_ARGS ?=
+stock-test:
+	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
+	python3 test/fixtures.py --check
+	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
+
+.PHONY: all clean tools-check dolffydos vice-smoke venv iec-test stock-test
