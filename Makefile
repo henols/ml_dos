@@ -3,7 +3,7 @@ all:
 	ca65 -g kernal/kernal.s
 	ld65 -C rom.cfg -o rom.bin basic/basic.o kernal/kernal.o -Ln rom.txt
 	# if it's the unchanged 901226-01 image, use old checksum algorithm
-	$$SHELL -c "if [ $$(crc32 basic.bin) = cfdebff8 ]; then \
+	sh -c "if [ $$(crc32 basic.bin) = cfdebff8 ]; then \
 		python3 checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
 		python3 checksum.py --new basic.bin 0xa0 0x1f52; \
@@ -12,3 +12,14 @@ all:
 
 clean:
 	rm -f basic/basic.o kernal/kernal.o basic.bin kernal.bin rom.bin
+
+# IEC LOAD/SAVE test in headless VICE on CMD FD-2000, FD-4000 and 1541 drives,
+# compared with the stock KERNAL. Test another image with KERNAL=<file>;
+# require a speedup with IEC_EXPECT_FAST=fd2000,fd4000. See test/iec_test.py.
+KERNAL ?= kernal.bin
+IEC_EXPECT_FAST ?=
+iec-test:
+	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
+	python3 test/iec_test.py --kernal $(KERNAL) --expect-fast "$(IEC_EXPECT_FAST)"
+
+.PHONY: all clean iec-test
