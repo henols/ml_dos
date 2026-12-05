@@ -25,6 +25,9 @@ jobs:
       - run: make vice-smoke
         env:
           DISPLAY: ":99"
+      - run: make stock-test
+        env:
+          DISPLAY: ":99"
       - uses: actions/upload-artifact@v4
         with:
           name: tool-versions
