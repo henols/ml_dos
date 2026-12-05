@@ -33,6 +33,7 @@ Python 3 and `crc32`. Run `make`; it produces `basic.bin` and `kernal.bin`.
     make tools-check   # check and record tool versions
     make dolffydos     # assemble the DolffyDOS reference
     make vice-smoke    # start VICE headless and control it
+    make baseline      # verify the stock ROMs against 901226-01 / 901227-03
 
 ## Test
 
@@ -56,6 +57,8 @@ Reference run with the DolffyDOS KERNAL: FD-2000 LOAD 3.9 s vs 23.4 s stock, SAV
 
 - [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md): implementation specification
 - [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md): tools and versions
+- [docs/MEMORY_MAP.md](docs/MEMORY_MAP.md): memory map of the stock ROMs
+- [baseline/README.md](baseline/README.md): stock ROM baseline
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md): development conventions
 - [docs/UPSTREAM.md](docs/UPSTREAM.md): upstream revision and update procedure
 - [docs/UPSTREAM_README.md](docs/UPSTREAM_README.md): original c64rom README
