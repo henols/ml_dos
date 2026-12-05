@@ -19,6 +19,11 @@ tools-check:
 dolffydos:
 	tools/dolffydos.sh
 
+# Reference baseline of the unmodified DolffyDOS Plain ROM; results in build/baseline/.
+# Set JIFFY_DRIVE_ROM=<licensed JiffyDOS 1541 ROM> to run the jiffy-serial tests.
+dolffydos-baseline:
+	tools/dolffydos-baseline.sh
+
 vice-smoke: all
 	tools/vice-smoke.sh
 
@@ -35,4 +40,4 @@ iec-test:
 	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
 	python3 test/iec_test.py --kernal $(KERNAL) --expect-fast "$(IEC_EXPECT_FAST)"
 
-.PHONY: all clean tools-check dolffydos vice-smoke venv iec-test
+.PHONY: all clean tools-check dolffydos dolffydos-baseline vice-smoke venv iec-test
