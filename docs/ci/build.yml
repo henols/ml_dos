@@ -2,14 +2,27 @@ name: build
 on: [push, pull_request]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - run: sudo apt-get update && sudo apt-get install -y cc65 libarchive-zip-perl
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            acme bsdextrautils cc65 libarchive-zip-perl make netcat-openbsd \
+            python3 python3-venv vice xvfb xxd
+      - run: make tools-check
       - run: make
       - name: Check sizes
         run: |
           test "$(wc -c < kernal.bin)" -eq 8192
           test "$(wc -c < basic.bin)" -eq 8192
+      - run: make dolffydos
+      - run: make vice-smoke
+        env:
+          DISPLAY: ":99"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tool-versions
+          path: build/tool-versions.txt
