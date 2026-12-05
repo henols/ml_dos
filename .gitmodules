@@ -1,0 +1,18 @@
+[submodule "references/dolffydos"]
+	path = references/dolffydos
+	url = https://github.com/wallneradam/dolffydos.git
+[submodule "references/open-roms"]
+	path = references/open-roms
+	url = https://github.com/MEGA65/open-roms.git
+[submodule "references/meatloaf"]
+	path = references/meatloaf
+	url = https://github.com/idolpx/meatloaf.git
+[submodule "references/sd2iec"]
+	path = references/sd2iec
+	url = https://github.com/c1570/sd2iec.git
+[submodule "references/cbmbus_doc"]
+	path = references/cbmbus_doc
+	url = https://github.com/mist64/cbmbus_doc.git
+[submodule "references/IECDevice"]
+	path = references/IECDevice
+	url = https://github.com/dhansel/IECDevice.git
