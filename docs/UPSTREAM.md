@@ -1,0 +1,23 @@
+# Upstream revision
+
+| Item | Value |
+|---|---|
+| Upstream | https://github.com/mist64/c64rom |
+| Revision | `5af165d73077625cbb0ebde68c603d7927a6110f` |
+| Commit | "Fix Makefile for python3 and zsh compatibility" (2026-04-06) |
+| Import method | merge commit with `--allow-unrelated-histories`; upstream history is preserved |
+| Expected output | `basic.bin` == 901226-01, `kernal.bin` == 901227-03 |
+
+`basic/*.s`, `kernal/*.s`, `checksum.py`, `rom.cfg` and `Makefile` were imported unchanged.
+Verify with: `git diff 5af165d HEAD -- basic kernal checksum.py rom.cfg Makefile` (must be empty
+until a later issue changes them deliberately).
+
+## Updating
+
+    git remote add upstream https://github.com/mist64/c64rom.git   # once
+    git fetch upstream
+    git merge upstream/master
+
+Record the new revision in this file and in `NOTICE`.
+
+The original upstream README is kept in `UPSTREAM_README.md`.

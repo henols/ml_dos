@@ -1,0 +1,15 @@
+name: build
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: sudo apt-get update && sudo apt-get install -y cc65 libarchive-zip-perl
+      - run: make
+      - name: Check sizes
+        run: |
+          test "$(wc -c < kernal.bin)" -eq 8192
+          test "$(wc -c < basic.bin)" -eq 8192

@@ -1,0 +1,5 @@
+{
+  "name": "meatloaf-kernal",
+  "build": { "dockerfile": "Dockerfile" },
+  "postCreateCommand": "git submodule update --init --recursive"
+}
