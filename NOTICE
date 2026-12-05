@@ -1,0 +1,23 @@
+Meatloaf KERNAL
+
+Original files in this repository are licensed under the MIT License (see LICENSE).
+This applies only to files written for this project.
+
+Third-party material:
+
+- Commodore 64 BASIC and KERNAL source: copyright Commodore. Obtained through
+  https://github.com/mist64/c64rom at revision 5af165d73077625cbb0ebde68c603d7927a6110f
+  (derived from https://github.com/mist64/cbmsrc). That repository states no license;
+  these files are kept unchanged and are not relicensed here.
+- JiffyDOS-compatible fast IEC: derived from https://github.com/wallneradam/dolffydos (MIT, Adam Wallner).
+
+Reference repositories (git submodules in references/, not part of the ROM; see references/README.md):
+
+- dolffydos: MIT
+- open-roms (MEGA65): GPL-3.0
+- meatloaf (idolpx): GPL-3.0
+- sd2iec (Ingo Korb): GPL-2.0 only
+- cbmbus_doc (mist64): see repository
+- IECDevice (dhansel): GPL-3.0
+
+Code from GPL reference repositories must not be copied into the ROM sources without a license review.
