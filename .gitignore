@@ -12,3 +12,4 @@ build/
 .venv/
 test/.env
 __pycache__/
+.env
