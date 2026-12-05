@@ -21,7 +21,8 @@ derived from [wallneradam/dolffydos](https://github.com/wallneradam/dolffydos).
 | `references/` | Pinned read-only reference repositories (submodules) |
 | `test/`, `utilities/`, `tools/` | Tests, helper utilities, build tools |
 | `docs/` | Specification, upstream record, conventions |
-| `.devcontainer/`, `.github/workflows/` | Dev environment and CI |
+| `.devcontainer/` | Dev environment |
+| `docs/ci/` | CI workflow awaiting install into `.github/workflows/` (see its README) |
 | `rom.cfg`, `Makefile` | Linker config and build (from upstream) |
 
 ## Build
