@@ -10,3 +10,5 @@ build/
 *.swp
 .artifacts/
 .venv/
+test/.env
+__pycache__/

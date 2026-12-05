@@ -35,4 +35,10 @@ iec-test:
 	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
 	python3 test/iec_test.py --kernal $(KERNAL) --expect-fast "$(IEC_EXPECT_FAST)"
 
-.PHONY: all clean tools-check dolffydos vice-smoke venv iec-test
+harness-test:
+	python3 test/test_harness.py -v
+
+regress: all
+	python3 test/regress.py
+
+.PHONY: all clean tools-check dolffydos vice-smoke venv iec-test harness-test regress

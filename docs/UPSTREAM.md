@@ -21,3 +21,13 @@ until a later issue changes them deliberately).
 Record the new revision in this file and in `NOTICE`.
 
 The original upstream README is kept in `UPSTREAM_README.md`.
+
+## Imported test harness
+
+`test/harness/{vice,disk}.py` and `test/regress.py` are adapted from wallneradam/dolffydos
+(`test/harness.py`, `test/regress.py`, `test/.env.example`) at commit
+`66fa51d7f4fefc812c14625bd1e87ce5e8ae46ad` (MIT, Adam Wallner; `test/LICENSE.dolffydos`).
+Changes: arbitrary KERNAL selection, deadlines on all waits, request-id response matching,
+process-group kill, headless `-console`, structured results. DolphinDOS/JiffyDOS-drive modes
+and `hyper_layout.py` were not imported. `harness/{config,ram,results}.py` are new MIT code.
+To update, diff the upstream files against these and re-apply by hand.
