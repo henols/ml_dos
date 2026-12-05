@@ -34,6 +34,20 @@ Python 3 and `crc32`. Run `make`; it produces `basic.bin` and `kernal.bin`.
     make dolffydos     # assemble the DolffyDOS reference
     make vice-smoke    # start VICE headless and control it
 
+## Test
+
+`make iec-test` runs an IEC LOAD/SAVE test in headless VICE (needs `x64sc`, `c1541`, `petcat`
+and the CMD FD drive ROMs). On a CMD FD-2000, a CMD FD-4000 (both speak the JiffyDOS protocol)
+and a 1541 (standard IEC only), it LOADs and SAVEs a 16 KB file with `kernal.bin` and with the
+stock KERNAL, checks the saved file byte for byte and prints the transfer times.
+
+- `make iec-test KERNAL=<file>` tests another KERNAL image.
+- `IEC_EXPECT_FAST=fd2000,fd4000` fails the test unless LOAD and SAVE on those drives are at
+  least 1.5x faster than stock (`test/iec_test.py --min-speedup` changes the factor).
+
+Reference run with the DolffyDOS KERNAL: FD-2000 LOAD 3.9 s vs 23.4 s stock, SAVE 8.9 s vs
+19.4 s; the 1541 falls back to standard IEC at stock speed. A full run takes about 5 minutes.
+
 ## Clone
 
     git clone --recursive https://github.com/henols/ml_dos.git

@@ -26,4 +26,13 @@ venv:
 	python3 -m venv .venv
 	.venv/bin/pip install -r tools/requirements.txt
 
-.PHONY: all clean tools-check dolffydos vice-smoke venv
+# IEC LOAD/SAVE test in headless VICE on CMD FD-2000, FD-4000 and 1541 drives,
+# compared with the stock KERNAL. Test another image with KERNAL=<file>;
+# require a speedup with IEC_EXPECT_FAST=fd2000,fd4000. See test/iec_test.py.
+KERNAL ?= kernal.bin
+IEC_EXPECT_FAST ?=
+iec-test:
+	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
+	python3 test/iec_test.py --kernal $(KERNAL) --expect-fast "$(IEC_EXPECT_FAST)"
+
+.PHONY: all clean tools-check dolffydos vice-smoke venv iec-test
