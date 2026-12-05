@@ -3,7 +3,7 @@ all:
 	ca65 -g kernal/kernal.s
 	ld65 -C rom.cfg -o rom.bin basic/basic.o kernal/kernal.o -Ln rom.txt
 	# if it's the unchanged 901226-01 image, use old checksum algorithm
-	$$SHELL -c "if [ $$(crc32 basic.bin) = cfdebff8 ]; then \
+	sh -c "if [ $$(crc32 basic.bin) = cfdebff8 ]; then \
 		python3 checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
 		python3 checksum.py --new basic.bin 0xa0 0x1f52; \
@@ -12,3 +12,18 @@ all:
 
 clean:
 	rm -f basic/basic.o kernal/kernal.o basic.bin kernal.bin rom.bin
+
+tools-check:
+	tools/check-tools.sh
+
+dolffydos:
+	tools/dolffydos.sh
+
+vice-smoke: all
+	tools/vice-smoke.sh
+
+venv:
+	python3 -m venv .venv
+	.venv/bin/pip install -r tools/requirements.txt
+
+.PHONY: all clean tools-check dolffydos vice-smoke venv

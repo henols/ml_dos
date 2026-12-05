@@ -6,4 +6,4 @@ A maintainer should install it:
 
     mkdir -p .github/workflows && git mv docs/ci/build.yml .github/workflows/build.yml
 
-It checks out submodules, runs `make`, and asserts `kernal.bin` and `basic.bin` are 8,192 bytes.
+It checks out submodules, records tool versions, runs `make`, `make dolffydos` and `make vice-smoke`, and asserts `kernal.bin` and `basic.bin` are 8,192 bytes.
