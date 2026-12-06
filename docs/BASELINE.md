@@ -7,7 +7,7 @@ changes `kernal/`, `basic/` or the STOCK build.
 ## Reproduce
 
 ```
-make dolffydos-baseline            # everything below; results in build/baseline/
+make dolffydos-baseline            # everything below; results in build/dolffydos-baseline/
 JIFFY_DRIVE_ROM=/path/to/JiffyDOS_C1541.bin make dolffydos-baseline   # + jiffy-serial tests
 ```
 
@@ -15,7 +15,7 @@ JIFFY_DRIVE_ROM=/path/to/JiffyDOS_C1541.bin make dolffydos-baseline   # + jiffy-
 sha256 (reproducibility); write `manifest.txt` (submodule SHA, tool versions, ROM hashes,
 firmware hashes); run the DolffyDOS regression suite (`references/dolffydos/test/regress.py`)
 on PAL and NTSC; run `test/baseline_throughput.py`. It exits non-zero on any failure.
-`build/baseline/summary.txt` repeats the results.
+`build/dolffydos-baseline/summary.txt` repeats the results.
 
 Needs the toolchain of `docs/TOOLCHAIN.md` (acme 0.97, VICE 3.10 `x64sc`/`c1541`/`petcat`).
 If `DISPLAY` is not set and `xvfb-run` exists, VICE runs under it.
@@ -52,7 +52,7 @@ the DolphinDOS 2 image it started from. That is expected, not a failure.
 The SKIP rows are **not passes**. The JiffyDOS regression criterion of KERNAL-006 is only met
 once someone with a licensed JiffyDOS 1541 ROM runs `make dolffydos-baseline` with
 `JIFFY_DRIVE_ROM` set and records the result here. Never commit that ROM or anything derived
-from it; only its size and hash go into the local, git-ignored `build/baseline/manifest.txt`.
+from it; only its size and hash go into the local, git-ignored `build/dolffydos-baseline/manifest.txt`.
 Upstream's `hyper_*` and `clock_*` scripts test Ultimate/Hyper/clock builds, not the Plain ROM,
 and are not run.
 

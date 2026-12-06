@@ -1,14 +1,14 @@
 #!/bin/sh
 # Reference baseline of the unmodified DolffyDOS Plain ROM (KERNAL-006).
-# Writes everything to build/baseline/: manifest.txt, regress-{pal,ntsc}.txt,
+# Writes everything to build/dolffydos-baseline/: manifest.txt, regress-{pal,ntsc}.txt,
 # throughput.{csv,md}, summary.txt. Exits non-zero if any step fails.
 #
 # A licensed JiffyDOS 1541 drive ROM enables the jiffy-serial regression tests:
 #   JIFFY_DRIVE_ROM=/path/to/JiffyDOS_C1541.bin tools/dolffydos-baseline.sh
 # It is read from your environment only; it is never copied or committed. Only
-# its size and hash go into the local build/baseline/manifest.txt.
+# its size and hash go into the local build/dolffydos-baseline/manifest.txt.
 cd "$(dirname "$0")/.." || exit 1
-out=build/baseline
+out=build/dolffydos-baseline
 rm -rf "$out"
 mkdir -p "$out"
 fail=0
@@ -21,8 +21,8 @@ sh tools/dolffydos.sh > /dev/null 2>&1 || exit 1
 sum2=$(sha256sum "$rom" | cut -d' ' -f1)
 if [ "$sum1" = "$sum2" ]; then repro=yes; else repro=NO; fail=1; fi
 # Label dump of the same source; the throughput test uses it to find the fast-path routines.
-(cd build/dolffydos/kernal && acme -DULTIMATE_BUILD=0 -l ../../baseline/dolffy.sym -o ../../baseline/dolffy-check.rom kernal.asm 2>/dev/null)
-mv build/baseline/dolffy-check.rom "$out/.check.rom" 2>/dev/null
+(cd build/dolffydos/kernal && acme -DULTIMATE_BUILD=0 -l ../../dolffydos-baseline/dolffy.sym -o ../../dolffydos-baseline/dolffy-check.rom kernal.asm 2>/dev/null)
+mv build/dolffydos-baseline/dolffy-check.rom "$out/.check.rom" 2>/dev/null
 cmp -s "$out/.check.rom" "$rom" || { echo "label dump build differs from $rom" >&2; fail=1; }
 rm -f "$out/.check.rom"
 

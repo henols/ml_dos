@@ -19,7 +19,7 @@ tools-check:
 dolffydos:
 	tools/dolffydos.sh
 
-# Reference baseline of the unmodified DolffyDOS Plain ROM; results in build/baseline/.
+# Reference baseline of the unmodified DolffyDOS Plain ROM; results in build/dolffydos-baseline/.
 # Set JIFFY_DRIVE_ROM=<licensed JiffyDOS 1541 ROM> to run the jiffy-serial tests.
 dolffydos-baseline:
 	tools/dolffydos-baseline.sh
