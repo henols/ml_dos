@@ -1,0 +1,5 @@
+# Stock ROM baseline. Format: <sha256>  <file>   (checked by tools/baseline.py)
+# basic.bin  = 901226-01 (BASIC), CRC32 f833d117, 8192 bytes
+# kernal.bin = 901227-03 (KERNAL), CRC32 dbe3e7c7, 8192 bytes
+89878cea0a268734696de11c4bae593eaaa506465d2029d619c0e0cbccdfa62d  basic.bin
+83c60d47047d7beab8e5b7bf6f67f80daa088b7a6a27de0d7e016f6484042721  kernal.bin

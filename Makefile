@@ -22,6 +22,9 @@ dolffydos:
 vice-smoke: all
 	tools/vice-smoke.sh
 
+baseline:
+	tools/baseline.sh
+
 venv:
 	python3 -m venv .venv
 	.venv/bin/pip install -r tools/requirements.txt
@@ -35,4 +38,4 @@ iec-test:
 	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
 	python3 test/iec_test.py --kernal $(KERNAL) --expect-fast "$(IEC_EXPECT_FAST)"
 
-.PHONY: all clean tools-check dolffydos vice-smoke venv iec-test
+.PHONY: all clean tools-check dolffydos vice-smoke baseline venv iec-test

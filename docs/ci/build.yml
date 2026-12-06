@@ -19,6 +19,9 @@ jobs:
           test "$(wc -c < kernal.bin)" -eq 8192
           test "$(wc -c < basic.bin)" -eq 8192
       - run: make dolffydos
+      - run: make baseline
+        env:
+          DISPLAY: ":99"
       - run: make vice-smoke
         env:
           DISPLAY: ":99"
@@ -26,3 +29,7 @@ jobs:
         with:
           name: tool-versions
           path: build/tool-versions.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stock-baseline
+          path: build/baseline/
