@@ -12,6 +12,19 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             acme bsdextrautils cc65 libarchive-zip-perl make netcat-openbsd \
             python3 python3-venv vice xvfb xxd
+      - name: Install the VICE ROMs (the Ubuntu vice package ships none) - C64 and 1541 only
+        run: |
+          ver=$(dpkg-query -W -f='${Version}' vice | sed 's/[+~-].*//')
+          curl -fsSL -o vice.tar.gz "https://downloads.sourceforge.net/project/vice-emu/releases/vice-$ver.tar.gz"
+          tar xzf vice.tar.gz
+          for d in /usr/share/vice /usr/lib/vice; do
+            sudo mkdir -p "$d/C64" "$d/DRIVES"
+            sudo cp vice-$ver/data/C64/kernal-901227-03.bin vice-$ver/data/C64/basic-901226-01.bin \
+              vice-$ver/data/C64/chargen-901225-01.bin "$d/C64/"
+            sudo cp "vice-$ver/data/DRIVES/dos1541-325302-01+901229-05.bin" \
+              vice-$ver/data/DRIVES/dos1541ii-251968-03.bin "$d/DRIVES/"
+          done
+          rm -rf vice.tar.gz vice-$ver
       - run: make tools-check
       - run: make
       - name: Check sizes
@@ -29,6 +42,12 @@ jobs:
       - run: make stock-test
         env:
           DISPLAY: ":99"
+      - name: IEC LOAD/SAVE test (1541 only)
+        run: xvfb-run -a make iec-test
+        timeout-minutes: 15
+      - name: Show VICE logs on failure
+        if: failure()
+        run: tail -n 50 build/vice.log build/xvfb.log || true
       - uses: actions/upload-artifact@v4
         with:
           name: tool-versions
