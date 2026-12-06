@@ -49,6 +49,23 @@ stock KERNAL, checks the saved file byte for byte and prints the transfer times.
 Reference run with the DolffyDOS KERNAL: FD-2000 LOAD 3.9 s vs 23.4 s stock, SAVE 8.9 s vs
 19.4 s; the 1541 falls back to standard IEC at stock speed. A full run takes about 5 minutes.
 
+### Stock regression suite
+
+`make stock-test` runs small machine-language programs (`test/stock/stock.s`) in headless VICE
+on a 1541 true drive. They cover cold boot, warm start, BASIC execution, LOAD (own and
+relocated address), SAVE, VERIFY, the directory, OPEN/CLOSE, sequential reads and writes, the
+command channel, device not present, file not found and several open files. File cases run for
+seven patterns (`$00`, `$FF`, `$55`, `$AA`, all 256 values, incrementing, fixed-seed pseudorandom)
+at sizes 0, 1, 2, 255, 256, 257, 511, 512, 513, 4096, 8192 and 32768 bytes (`test/fixtures.py`).
+
+The results (registers, carry, ST, memory, disk data, drive messages) must equal
+`test/stock/expected.json`, which was recorded from the unmodified 901227-03 ROM
+(`python3 test/stock_suite.py --update-baseline`). Original quirks are kept, see
+[docs/STOCK_QUIRKS.md](docs/STOCK_QUIRKS.md).
+
+- `make stock-test KERNAL=<file>` tests another image; `STOCK_ARGS=--quick` skips the large files.
+- `python3 test/stock_suite.py --only <regex> --list --jobs N` selects and lists cases.
+
 ## Clone
 
     git clone --recursive https://github.com/henols/ml_dos.git
