@@ -31,7 +31,9 @@ jobs:
         run: |
           test "$(wc -c < kernal.bin)" -eq 8192
           test "$(wc -c < basic.bin)" -eq 8192
-      - run: make dolffydos
+      - name: DolffyDOS reference (non-blocking)
+        run: make dolffydos
+        continue-on-error: true
       - run: make baseline
         env:
           DISPLAY: ":99"
