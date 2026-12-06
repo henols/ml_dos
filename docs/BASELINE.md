@@ -11,7 +11,7 @@ make dolffydos-baseline            # everything below; results in build/dolffydo
 JIFFY_DRIVE_ROM=/path/to/JiffyDOS_C1541.bin make dolffydos-baseline   # + jiffy-serial tests
 ```
 
-`tools/dolffydos-baseline.sh` does, in order: build the DolffyDOS ROM(s) (plain by default; `DOLFFY_VARIANTS=all` for all five) twice and compare the
+`tools/dolffydos-baseline.sh` does, in order: build the DolffyDOS ROMs (plain by default; the manifest lists whichever variants exist) twice and compare the
 sha256 (reproducibility); write `manifest.txt` (submodule SHA, tool versions, ROM hashes,
 firmware hashes); run the DolffyDOS regression suite (`references/dolffydos/test/regress.py`)
 on PAL and NTSC; run `test/baseline_throughput.py`. It exits non-zero on any failure.
