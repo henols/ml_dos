@@ -46,6 +46,9 @@ jobs:
       - name: IEC LOAD/SAVE test (1541 only)
         run: xvfb-run -a make iec-test
         timeout-minutes: 15
+      - name: Show VICE logs on failure
+        if: failure()
+        run: tail -n 50 build/vice.log build/xvfb.log || true
       - uses: actions/upload-artifact@v4
         with:
           name: tool-versions
