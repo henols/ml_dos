@@ -19,11 +19,10 @@ jobs:
           tar xzf vice.tar.gz
           for d in /usr/share/vice /usr/lib/vice; do
             sudo mkdir -p "$d/C64" "$d/DRIVES"
-            sudo cp vice-$ver/data/C64/kernal-901227-03.bin "$d/C64/kernal"
-            sudo cp vice-$ver/data/C64/basic-901226-01.bin "$d/C64/basic"
-            sudo cp vice-$ver/data/C64/chargen-901225-01.bin "$d/C64/chargen"
-            sudo cp "vice-$ver/data/DRIVES/dos1541-325302-01+901229-05.bin" "$d/DRIVES/dos1541"
-            sudo cp vice-$ver/data/DRIVES/dos1541ii-251968-03.bin "$d/DRIVES/d1541II"
+            sudo cp vice-$ver/data/C64/kernal-901227-03.bin vice-$ver/data/C64/basic-901226-01.bin \
+              vice-$ver/data/C64/chargen-901225-01.bin "$d/C64/"
+            sudo cp "vice-$ver/data/DRIVES/dos1541-325302-01+901229-05.bin" \
+              vice-$ver/data/DRIVES/dos1541ii-251968-03.bin "$d/DRIVES/"
           done
           rm -rf vice.tar.gz vice-$ver
       - run: make tools-check
