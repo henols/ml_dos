@@ -26,7 +26,9 @@ and the job summary. `STEPS` holds each step's outcome; a step that never ran co
 `build/ci-artifacts/`; only that directory is uploaded (30-day retention, also when a job fails).
 It never copies `*.bin`/`*.rom` images, reduces the manifest line about the JiffyDOS ROM to
 `yes`/`no`, and fails if a file is binary or equals the hash of the JiffyDOS ROM, a VICE ROM or a
-stock ROM. The JiffyDOS ROM exists only under `$RUNNER_TEMP` and is deleted at the end of the job.
+stock ROM. The JiffyDOS ROM exists only under `$RUNNER_TEMP`; the guard step must run before the
+ROM is deleted (the guard hashes it), and the delete step runs last. The guard looks for VICE ROMs in
+`$VICE_DATA_DIR`, else `/opt/vice/share/vice`, `/usr/share/vice` and `/usr/local/share/vice`.
 
 ## Notes
 

@@ -39,10 +39,13 @@ fi
 # Denylist: hashes of ROMs that must never be uploaded.
 deny=$(mktemp)
 trap 'rm -f "$deny"' EXIT
-vice=${VICE_DATA_DIR:-/opt/vice/share/vice}
-for r in "$JIFFY_DRIVE_ROM" "$vice"/C64/*.bin "$vice"/DRIVES/*.bin; do
-	[ -f "$r" ] && sha256sum "$r" | cut -d' ' -f1 >> "$deny"
+# VICE data dir: $VICE_DATA_DIR, else the known install locations (source build, apt).
+for vice in ${VICE_DATA_DIR:-/opt/vice/share/vice /usr/share/vice /usr/local/share/vice}; do
+	for r in "$vice"/C64/*.bin "$vice"/DRIVES/*.bin; do
+		[ -f "$r" ] && sha256sum "$r" | cut -d' ' -f1 >> "$deny"
+	done
 done
+[ -z "$JIFFY_DRIVE_ROM" ] || [ ! -f "$JIFFY_DRIVE_ROM" ] || sha256sum "$JIFFY_DRIVE_ROM" | cut -d' ' -f1 >> "$deny"
 grep -E '^[0-9a-f]{64} ' baseline/stock.sha256 | cut -d' ' -f1 >> "$deny"
 
 bad=0

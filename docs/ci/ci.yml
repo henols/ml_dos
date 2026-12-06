@@ -124,12 +124,12 @@ jobs:
           [ '${{ steps.dolffydos_baseline.outcome }}' = success ] && rc=0 || rc=1
           make ci-gate JIFFY_DIR=build/dolffydos-baseline STEPS="dolffydos-baseline=$rc" \
             | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Collect artifacts (text reports only; before the ROM is deleted)
+        if: always()
+        run: make ci-guard
       - name: Delete JiffyDOS ROM
         if: always()
         run: rm -f "$RUNNER_TEMP/jiffy.bin"
-      - name: Collect artifacts (text reports only)
-        if: always()
-        run: make ci-guard
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -179,12 +179,12 @@ jobs:
           [ '${{ steps.dolffydos_baseline.outcome }}' = success ] && rc=0 || rc=1
           make ci-gate JIFFY_DIR=build/dolffydos-baseline CI_ARGS=--require-jiffy \
             STEPS="dolffydos-baseline=$rc" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Collect artifacts (text reports only; before the ROM is deleted)
+        if: always()
+        run: make ci-guard
       - name: Delete JiffyDOS ROM
         if: always()
         run: rm -f "$RUNNER_TEMP/jiffy.bin"
-      - name: Collect artifacts (text reports only)
-        if: always()
-        run: make ci-guard
       - uses: actions/upload-artifact@v4
         if: always()
         with:
