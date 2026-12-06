@@ -47,7 +47,7 @@ first. Per-file licence headers were not found in `iec_fast/*.s`, so the blanket
 | VIC bank / `$DD00` | Preserves only the low 3 bits (`C3PO`, `iec_fast/jiffydos_preserve_bits.s`) | `JD_BANKSET`/`JS_BANKSET` (4158, 4173) capture bits 0-1 once per transfer (GEOS safe), final `eor JC` cancels the offset | Dolffy preserves more |
 | LOAD | `iec_fast/jiffydos_load.s` (6.2 KB), `sta (EAL),y`, excluded under `MEMORY_MODEL_60K`, no RUN/STOP check, optimised variant behind `CONFIG_IEC_JD_TEST` is unfinished (`+panic`) | `JT_BL` (2234) whole-body LOAD | Open ROMs rates JiffyDOS as PARTIAL in `STATUS.md` |
 | SAVE | No fast path | `JS_TX` fast send (SAVE implemented) | |
-| Timeouts / errors | None found: waits spin forever | Probe and release waits bounded; `JT_RX` CLK wait unbounded | Unverified for `JS_TX` |
+| Timeouts / errors | None found: waits spin forever | Probe and release waits bounded; `JT_RX` CLK wait (4307) and `JS_TX` DATA-in wait `JS_WAIT` (2985) are unbounded | Confirmed: `JS_TX` has no timeout |
 | Code size | About 430 bytes of KERNAL ROM (`CONFIG.md`), 15.6 KB of source in `iec_fast/jiffydos_*.s` | About 502 bytes in six holes, 674 bytes free | |
 | RAM | `IECPROTO` plus saved sprite and `C3PO` state | `$9E` bit 7, `$9B` capture byte, `JRX`, `JT_TERM` and bank values | Both small; not counted exactly |
 | Tests | No JiffyDOS-specific tests in `testsuite/` (traces and a test disk only) | `test/` harness and probe programs | |
@@ -85,6 +85,8 @@ and (d) needs no extra RAM state. The first implementation stays focused on fast
   timing here is unverified).
 - Test whether TALK/LISTEN-only detection is enough with the Meatloaf peripheral
   (candidate 2).
-- Check `JS_TX` for waits that can hang (candidate 3). Only the `JT_RX` and
-  detection paths were read in full for this document.
+- Candidate 3 scope: `JS_TX` (2980-3030) spins on DATA-in in `JS_WAIT` (2985) until
+  the drive releases it, so a dead or stuck drive hangs SAVE. `JT_RX` has the same
+  property on its CLK wait. Both need a bounded counter that keeps the timing-critical
+  burst (after the sync edge) untouched.
 - Project owner to confirm the "ideas only" licence policy for Open ROMs.
