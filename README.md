@@ -22,7 +22,7 @@ derived from [wallneradam/dolffydos](https://github.com/wallneradam/dolffydos).
 | `test/`, `utilities/`, `tools/` | Tests, helper utilities, build tools |
 | `docs/` | Specification, upstream record, conventions |
 | `.devcontainer/` | Dev environment |
-| `docs/ci/` | CI workflow awaiting install into `.github/workflows/` (see its README) |
+| `.github/workflows/` | CI (`build.yml`); uses only the C64 and 1541 ROMs |
 | `rom.cfg`, `Makefile` | Linker config and build (from upstream) |
 
 ## Build
@@ -31,7 +31,7 @@ Use the devcontainer in `.devcontainer/` (see [docs/TOOLCHAIN.md](docs/TOOLCHAIN
 Python 3 and `crc32`. Run `make`; it produces `basic.bin` and `kernal.bin`.
 
     make tools-check   # check and record tool versions
-    make dolffydos     # assemble the DolffyDOS reference
+    make dolffydos     # assemble the DolffyDOS reference (plain; DOLFFY_VARIANTS=all for all five)
     make dolffydos-baseline  # DolffyDOS reference results, see docs/BASELINE.md
     make vice-smoke    # start VICE headless and control it
     make baseline      # verify the stock ROMs against 901226-01 / 901227-03
@@ -39,16 +39,11 @@ Python 3 and `crc32`. Run `make`; it produces `basic.bin` and `kernal.bin`.
 ## Test
 
 `make iec-test` runs an IEC LOAD/SAVE test in headless VICE (needs `x64sc`, `c1541`, `petcat`
-and the CMD FD drive ROMs). On a CMD FD-2000, a CMD FD-4000 (both speak the JiffyDOS protocol)
-and a 1541 (standard IEC only), it LOADs and SAVEs a 16 KB file with `kernal.bin` and with the
-stock KERNAL, checks the saved file byte for byte and prints the transfer times.
+and the C64 and 1541 ROMs that ship with VICE). On a 1541 (standard IEC only) it LOADs and SAVEs
+a 16 KB file with `kernal.bin` and with the stock KERNAL, checks the saved file byte for byte and
+prints the transfer times.
 
 - `make iec-test KERNAL=<file>` tests another KERNAL image.
-- `IEC_EXPECT_FAST=fd2000,fd4000` fails the test unless LOAD and SAVE on those drives are at
-  least 1.5x faster than stock (`test/iec_test.py --min-speedup` changes the factor).
-
-Reference run with the DolffyDOS KERNAL: FD-2000 LOAD 3.9 s vs 23.4 s stock, SAVE 8.9 s vs
-19.4 s; the 1541 falls back to standard IEC at stock speed. A full run takes about 5 minutes.
 
 ### Stock regression suite
 

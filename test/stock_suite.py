@@ -257,6 +257,8 @@ def screen_text(low):
         line = seg(low, LOW_FROM, 0x0400 + r * 40, 0x0400 + r * 40 + 40)
         rows.append("".join(SCREEN_CODES[c & 0x7F] if (c & 0x7F) < 64 else "#" for c in line)
                     .rstrip())
+    # VICE 3.7 autostart types "RUN:", later versions "RUN"
+    rows = ["RUN" if row == "RUN:" else row for row in rows]
     while rows and not rows[-1]:
         rows.pop()
     return rows

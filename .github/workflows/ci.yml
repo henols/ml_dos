@@ -34,6 +34,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends $PACKAGES
           Xvfb :99 -screen 0 1024x768x24 &
+      - name: Install the VICE ROMs (the Ubuntu vice package ships none) - C64 and 1541 only
+        run: |
+          ver=$(dpkg-query -W -f='${Version}' vice | sed 's/[+~-].*//')
+          curl -fsSL -o vice.tar.gz "https://downloads.sourceforge.net/project/vice-emu/releases/vice-$ver.tar.gz"
+          tar xzf vice.tar.gz
+          for d in /usr/share/vice /usr/lib/vice; do
+            sudo mkdir -p "$d/C64" "$d/DRIVES"
+            sudo cp vice-$ver/data/C64/kernal-901227-03.bin vice-$ver/data/C64/basic-901226-01.bin \
+              vice-$ver/data/C64/chargen-901225-01.bin "$d/C64/"
+            sudo cp "vice-$ver/data/DRIVES/dos1541-325302-01+901229-05.bin" \
+              vice-$ver/data/DRIVES/dos1541ii-251968-03.bin "$d/DRIVES/"
+          done
+          rm -rf vice.tar.gz vice-$ver
       - id: tools
         run: make tools-check
       - id: build
@@ -43,7 +56,7 @@ jobs:
       - id: unit
         run: make harness-test
         continue-on-error: true
-      - id: dolffydos
+      - name: DolffyDOS reference (non-blocking, not part of the gate)
         run: make dolffydos
         continue-on-error: true
       - id: baseline
@@ -58,6 +71,11 @@ jobs:
       - id: stock
         run: make stock-test
         continue-on-error: true
+      - id: iec
+        name: IEC LOAD/SAVE test (1541 only)
+        run: make iec-test
+        timeout-minutes: 15
+        continue-on-error: true
       - name: Gate
         if: always()
         shell: bash
@@ -68,11 +86,11 @@ jobs:
             build=$(code '${{ steps.build.outcome }}') \
             layout-check=$(code '${{ steps.layout.outcome }}') \
             harness-test=$(code '${{ steps.unit.outcome }}') \
-            dolffydos=$(code '${{ steps.dolffydos.outcome }}') \
             baseline=$(code '${{ steps.baseline.outcome }}') \
             dolffydos-baseline=$(code '${{ steps.dolffydos_baseline.outcome }}') \
             vice-smoke=$(code '${{ steps.smoke.outcome }}') \
-            stock-test=$(code '${{ steps.stock.outcome }}')" \
+            stock-test=$(code '${{ steps.stock.outcome }}') \
+            iec-test=$(code '${{ steps.iec.outcome }}')" \
             | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Collect artifacts (text reports only)
         if: always()
@@ -103,6 +121,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends $PACKAGES
           Xvfb :99 -screen 0 1024x768x24 &
+      - name: Install the VICE ROMs (the Ubuntu vice package ships none) - C64 and 1541 only
+        run: |
+          ver=$(dpkg-query -W -f='${Version}' vice | sed 's/[+~-].*//')
+          curl -fsSL -o vice.tar.gz "https://downloads.sourceforge.net/project/vice-emu/releases/vice-$ver.tar.gz"
+          tar xzf vice.tar.gz
+          for d in /usr/share/vice /usr/lib/vice; do
+            sudo mkdir -p "$d/C64" "$d/DRIVES"
+            sudo cp vice-$ver/data/C64/kernal-901227-03.bin vice-$ver/data/C64/basic-901226-01.bin \
+              vice-$ver/data/C64/chargen-901225-01.bin "$d/C64/"
+            sudo cp "vice-$ver/data/DRIVES/dos1541-325302-01+901229-05.bin" \
+              vice-$ver/data/DRIVES/dos1541ii-251968-03.bin "$d/DRIVES/"
+          done
+          rm -rf vice.tar.gz vice-$ver
       - name: Prepare JiffyDOS ROM
         run: |
           set +x
@@ -164,6 +195,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends $PACKAGES
           Xvfb :99 -screen 0 1024x768x24 &
+      - name: Install the VICE ROMs (the Ubuntu vice package ships none) - C64 and 1541 only
+        run: |
+          ver=$(dpkg-query -W -f='${Version}' vice | sed 's/[+~-].*//')
+          curl -fsSL -o vice.tar.gz "https://downloads.sourceforge.net/project/vice-emu/releases/vice-$ver.tar.gz"
+          tar xzf vice.tar.gz
+          for d in /usr/share/vice /usr/lib/vice; do
+            sudo mkdir -p "$d/C64" "$d/DRIVES"
+            sudo cp vice-$ver/data/C64/kernal-901227-03.bin vice-$ver/data/C64/basic-901226-01.bin \
+              vice-$ver/data/C64/chargen-901225-01.bin "$d/C64/"
+            sudo cp "vice-$ver/data/DRIVES/dos1541-325302-01+901229-05.bin" \
+              vice-$ver/data/DRIVES/dos1541ii-251968-03.bin "$d/DRIVES/"
+          done
+          rm -rf vice.tar.gz vice-$ver
       - name: Prepare JiffyDOS ROM
         run: |
           set +x

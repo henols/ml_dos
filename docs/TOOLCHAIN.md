@@ -38,7 +38,7 @@ Versions observed while developing (Debian, not the container; refresh from the 
 |---|---|
 | `make` | Assemble the original Commodore ROM (`basic.bin`, `kernal.bin`, 8,192 bytes each). STOCK `kernal.bin` has CRC32 `dbe3e7c7` |
 | `make tools-check` | Check and record tool versions |
-| `make dolffydos` | Assemble all five DolffyDOS ROMs out of tree into `build/dolffydos/` |
+| `make dolffydos` | Assemble the plain DolffyDOS reference ROM out of tree into `build/dolffydos/`; `DOLFFY_VARIANTS=all` builds all five variants |
 | `make dolffydos-baseline` | Reference baseline of the DolffyDOS Plain ROM: hashes, regression tests, throughput; see `docs/BASELINE.md` |
 | `make vice-smoke` | Build, start headless x64sc, read memory over the remote monitor (`127.0.0.1:6510`), create a D64 with c1541 |
 | `make baseline` | Build the stock ROMs into `build/baseline/`, verify them against 901226-01 / 901227-03 (size, CRC32, SHA-256, checksum bytes), write listings, map, symbols, memory map, and boot them in headless VICE. See `baseline/README.md` |
@@ -48,4 +48,4 @@ Versions observed while developing (Debian, not the container; refresh from the 
 | `make ci-gate` | Summarize step results into `build/ci/report.{md,json}`; exit 1 if the gate fails (`STEPS`, `JIFFY_DIR`, `CI_ARGS=--require-jiffy`) |
 | `make ci-guard` | Copy only text reports into `build/ci-artifacts/` and refuse any ROM image |
 
-See `docs/ci/README.md` for the CI pipeline.
+See `docs/CI.md` for the CI pipeline.

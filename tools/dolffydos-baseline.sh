@@ -40,6 +40,7 @@ done
 	echo "build reproducible (two builds, same sha256): $repro"
 	for f in dolffy dolffy-quickrun dolffy-hyper dolffy-hyper-quickrun dolffy-ultimate; do
 		p=build/dolffydos/kernal/rom/$f.rom
+		[ -f "$p" ] || continue
 		echo "rom $f.rom: $(wc -c < "$p") bytes crc32 $(crc32 "$p") sha256 $(sha256sum "$p" | cut -d' ' -f1)"
 	done
 	echo "dolffy.rom md5: $(md5sum "$rom" | cut -d' ' -f1)"
