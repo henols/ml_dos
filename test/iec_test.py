@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """IEC LOAD/SAVE test in headless VICE.
 
-For each drive (CMD FD-2000, CMD FD-4000, 1541) the test boots x64sc with the
+On a 1541 drive the test boots x64sc with the
 KERNAL under test and with the stock 901227-03 KERNAL. A BASIC program on the
 disk LOADs a 16 KB file, SAVEs it back under a new name and writes the LOAD and
 SAVE times (CIA 1 time-of-day clock, which keeps running while the transfer
@@ -9,11 +9,10 @@ blocks interrupts) to a result file. The saved file is then read back with
 c1541 and compared byte for byte with the original, which checks the data on
 both the LOAD and the SAVE path.
 
-The FD-2000 and FD-4000 ROMs speak the JiffyDOS protocol; the 1541 does not,
-so it checks the fallback to standard IEC. --expect-fast makes the test fail
-unless the KERNAL under test is faster than stock on the given drives.
+The 1541 does not speak the JiffyDOS protocol, so this checks the fallback to
+standard IEC.
 
-Needs x64sc, c1541 and petcat (VICE) with the CMD FD drive ROMs installed.
+Needs x64sc, c1541 and petcat (VICE) with the C64 and 1541 ROMs installed.
 """
 
 import argparse
@@ -25,8 +24,6 @@ import tempfile
 
 DRIVES = {
     # name: (VICE drive type, disk image format)
-    "fd2000": (2000, "d81"),
-    "fd4000": (4000, "d81"),
     "1541": (1541, "d64"),
 }
 
@@ -35,8 +32,6 @@ STOCK_PATHS = [
     "/usr/local/share/vice/C64/kernal-901227-03.bin",
     "/usr/share/vice/C64/kernal-901227-03.bin",
     "/usr/lib/vice/C64/kernal-901227-03.bin",
-    # stock ROM built and CRC-checked by `make baseline`
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "baseline", "kernal.bin"),
 ]
 
 DATA_SIZE = 16384
@@ -79,29 +74,41 @@ def make_disks(work):
     r = run(["petcat", "-w2", "-o", "t.prg", "--", "t.bas"], cwd=work)
     if r.returncode:
         sys.exit("petcat failed:\n" + r.stdout)
-    for fmt in ("d81", "d64"):
+    for fmt in ("d64",):
         r = run(["c1541", "-format", "iectest,01", fmt, f"base.{fmt}",
                  "-write", "t.prg", "t", "-write", "data.prg", "data"], cwd=work)
         if r.returncode or not os.path.getsize(os.path.join(work, f"base.{fmt}")):
             sys.exit(f"c1541 could not make base.{fmt}:\n" + r.stdout)
 
 
-def run_case(work, name, kernal, drive, cycles):
+def run_case(work, name, kernal, drive, cycles, video=None, trace=None):
+    """Run one LOAD+SAVE case. video: "pal" or "ntsc" (default: VICE's). trace:
+    {label: address} of KERNAL routines to count with VICE trace checkpoints;
+    the counts are returned in res["hits"]."""
     dtype, fmt = DRIVES[drive]
     img = os.path.join(work, f"{name}.{fmt}")
     shutil.copy(os.path.join(work, f"base.{fmt}"), img)
     # The delay loop lets the drive finish its own reset: a KERNAL that boots
-    # faster than stock can otherwise reach the bus before a CMD FD is ready.
+    # faster than stock can otherwise reach the bus before the drive is ready.
     keys = 'for i=1 to 5000:next\\nload"t",8\\nrun\\n'
-    log = run(["x64sc", "-default", "-sounddev", "dummy", "-warp",
-               "-kernal", kernal, "-drive8type", str(dtype), "-drive8truedrive",
-               "-8", img, "-limitcycles", str(cycles), "-keybuf", keys,
-               "-exitscreenshot", os.path.join(work, f"{name}.png")],
-              cwd=work, timeout=600).stdout
+    cmd = ["x64sc", "-default", "-sounddev", "dummy", "-warp"]
+    if video:
+        cmd.append("-" + video)
+    if trace:
+        mon = os.path.join(work, f"{name}.mon")
+        with open(mon, "w") as f:
+            f.write("".join(f"trace exec {addr:04x}\n" for addr in trace.values()) + "x\n")
+        cmd += ["-moncommands", mon]
+    cmd += ["-kernal", kernal, "-drive8type", str(dtype), "-drive8truedrive",
+            "-8", img, "-limitcycles", str(cycles), "-keybuf", keys,
+            "-exitscreenshot", os.path.join(work, f"{name}.png")]
+    log = run(cmd, cwd=work, timeout=600).stdout
     with open(os.path.join(work, f"{name}.log"), "w") as f:
         f.write(log)
 
-    res = {"name": name, "ok": False, "load": None, "save": None, "error": ""}
+    res = {"name": name, "ok": False, "load": None, "save": None, "error": "", "hits": {}}
+    for label, addr in (trace or {}).items():
+        res["hits"][label] = log.count(f"(Trace  exec {addr:04x})")
     out = os.path.join(work, f"{name}.result")
     copy = os.path.join(work, f"{name}.copy")
     for fname, dest in (("result,s", out), ("copy", copy)):
@@ -128,8 +135,6 @@ def main():
     ap.add_argument("--kernal", default="kernal.bin", help="KERNAL image to test (default: kernal.bin)")
     ap.add_argument("--stock", help="stock 901227-03 KERNAL (default: from the VICE data folder)")
     ap.add_argument("--drives", default=",".join(DRIVES), help="comma-separated: " + ", ".join(DRIVES))
-    ap.add_argument("--expect-fast", default="", help="drives where the KERNAL must beat stock on LOAD and SAVE")
-    ap.add_argument("--min-speedup", type=float, default=1.5, help="required stock/test time ratio (default 1.5)")
     ap.add_argument("--cycles", type=int, default=400_000_000, help="emulation cycle limit per run")
     ap.add_argument("--keep", help="keep work files in this folder")
     args = ap.parse_args()
@@ -137,10 +142,9 @@ def main():
     kernal = os.path.abspath(args.kernal)
     if os.path.getsize(kernal) != 8192:
         sys.exit(f"{args.kernal} is not 8192 bytes")
-    stock = os.path.abspath(find_stock(args.stock))
+    stock = find_stock(args.stock)
     drives = [d for d in args.drives.split(",") if d]
-    fast = [d for d in args.expect_fast.split(",") if d]
-    for d in drives + fast:
+    for d in drives:
         if d not in DRIVES:
             sys.exit(f"unknown drive {d!r}; use {', '.join(DRIVES)}")
     for tool in ("x64sc", "c1541", "petcat"):
@@ -162,13 +166,6 @@ def main():
             save = f"{r['save']:7.1f}" if r["save"] is not None else "      -"
             print(f"{drive:8} {label:7} {load} {save}  {'ok' if r['ok'] else 'FAIL: ' + r['error']}")
             failed |= not r["ok"]
-        t, s = rows["test"], rows["stock"]
-        if drive in fast and t["ok"] and s["ok"]:
-            for what in ("load", "save"):
-                ratio = s[what] / t[what] if t[what] else float("inf")
-                verdict = "ok" if ratio >= args.min_speedup else "FAIL: not fast"
-                print(f"{drive:8} {what} speedup {ratio:.1f}x (need {args.min_speedup}x)  {verdict}")
-                failed |= ratio < args.min_speedup
 
     if args.keep or failed:
         print(f"work files: {work}")

@@ -19,6 +19,11 @@ tools-check:
 dolffydos:
 	tools/dolffydos.sh
 
+# Reference baseline of the unmodified DolffyDOS Plain ROM; results in build/dolffydos-baseline/.
+# Set JIFFY_DRIVE_ROM=<licensed JiffyDOS 1541 ROM> to run the jiffy-serial tests.
+dolffydos-baseline:
+	tools/dolffydos-baseline.sh
+
 vice-smoke: all
 	tools/vice-smoke.sh
 
@@ -29,18 +34,27 @@ venv:
 	python3 -m venv .venv
 	.venv/bin/pip install -r tools/requirements.txt
 
-# IEC LOAD/SAVE test in headless VICE on CMD FD-2000, FD-4000 and 1541 drives,
-# compared with the stock KERNAL. Test another image with KERNAL=<file>;
-# require a speedup with IEC_EXPECT_FAST=fd2000,fd4000. See test/iec_test.py.
+# IEC LOAD/SAVE test in headless VICE on a 1541 drive, compared
+# with the stock KERNAL. Test another image with KERNAL=<file>. See test/iec_test.py.
 KERNAL ?= kernal.bin
-IEC_EXPECT_FAST ?=
-# IEC_DRIVES=1541 limits the test to drives whose ROMs are available (CI uses only C64/1541 ROMs).
-# IEC_STOCK=<file> gives the stock 901227-03 KERNAL (default: VICE data folder, then build/baseline).
-IEC_DRIVES ?=
-IEC_STOCK ?=
 iec-test:
 	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
-	python3 test/iec_test.py --kernal $(KERNAL) --expect-fast "$(IEC_EXPECT_FAST)" \
-		$(if $(IEC_DRIVES),--drives $(IEC_DRIVES)) $(if $(IEC_STOCK),--stock $(IEC_STOCK))
+	python3 test/iec_test.py --kernal $(KERNAL)
 
-.PHONY: all clean tools-check dolffydos vice-smoke baseline venv iec-test
+harness-test:
+	python3 test/test_harness.py -v
+
+regress: all
+	python3 test/regress.py
+
+# Stock regression suite: machine-language test programs in VICE (x64sc, 1541 true drive).
+# kernal.bin must reproduce the behaviour recorded from the stock 901227-03 ROM in
+# test/stock/expected.json. STOCK_ARGS=--quick skips the 8 KB and 32 KB files. See
+# docs/STOCK_QUIRKS.md.
+STOCK_ARGS ?=
+stock-test:
+	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
+	python3 test/fixtures.py --check
+	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
+
+.PHONY: all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test

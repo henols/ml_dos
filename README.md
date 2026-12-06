@@ -32,22 +32,35 @@ Python 3 and `crc32`. Run `make`; it produces `basic.bin` and `kernal.bin`.
 
     make tools-check   # check and record tool versions
     make dolffydos     # assemble the DolffyDOS reference
+    make dolffydos-baseline  # DolffyDOS reference results, see docs/BASELINE.md
     make vice-smoke    # start VICE headless and control it
     make baseline      # verify the stock ROMs against 901226-01 / 901227-03
 
 ## Test
 
 `make iec-test` runs an IEC LOAD/SAVE test in headless VICE (needs `x64sc`, `c1541`, `petcat`
-and the CMD FD drive ROMs). On a CMD FD-2000, a CMD FD-4000 (both speak the JiffyDOS protocol)
-and a 1541 (standard IEC only), it LOADs and SAVEs a 16 KB file with `kernal.bin` and with the
-stock KERNAL, checks the saved file byte for byte and prints the transfer times.
+and the C64 and 1541 ROMs that ship with VICE). On a 1541 (standard IEC only) it LOADs and SAVEs
+a 16 KB file with `kernal.bin` and with the stock KERNAL, checks the saved file byte for byte and
+prints the transfer times.
 
 - `make iec-test KERNAL=<file>` tests another KERNAL image.
-- `IEC_EXPECT_FAST=fd2000,fd4000` fails the test unless LOAD and SAVE on those drives are at
-  least 1.5x faster than stock (`test/iec_test.py --min-speedup` changes the factor).
 
-Reference run with the DolffyDOS KERNAL: FD-2000 LOAD 3.9 s vs 23.4 s stock, SAVE 8.9 s vs
-19.4 s; the 1541 falls back to standard IEC at stock speed. A full run takes about 5 minutes.
+### Stock regression suite
+
+`make stock-test` runs small machine-language programs (`test/stock/stock.s`) in headless VICE
+on a 1541 true drive. They cover cold boot, warm start, BASIC execution, LOAD (own and
+relocated address), SAVE, VERIFY, the directory, OPEN/CLOSE, sequential reads and writes, the
+command channel, device not present, file not found and several open files. File cases run for
+seven patterns (`$00`, `$FF`, `$55`, `$AA`, all 256 values, incrementing, fixed-seed pseudorandom)
+at sizes 0, 1, 2, 255, 256, 257, 511, 512, 513, 4096, 8192 and 32768 bytes (`test/fixtures.py`).
+
+The results (registers, carry, ST, memory, disk data, drive messages) must equal
+`test/stock/expected.json`, which was recorded from the unmodified 901227-03 ROM
+(`python3 test/stock_suite.py --update-baseline`). Original quirks are kept, see
+[docs/STOCK_QUIRKS.md](docs/STOCK_QUIRKS.md).
+
+- `make stock-test KERNAL=<file>` tests another image; `STOCK_ARGS=--quick` skips the large files.
+- `python3 test/stock_suite.py --only <regex> --list --jobs N` selects and lists cases.
 
 ## Clone
 
