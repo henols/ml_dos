@@ -12,6 +12,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             acme bsdextrautils cc65 libarchive-zip-perl make netcat-openbsd \
             python3 python3-venv vice xvfb xxd
+      - name: Check VICE has only the ROMs CI needs (C64 and 1541)
+        run: |
+          for f in kernal basic chargen dos1541-325302-01+901229-05.bin dos1541ii-251968-03.bin; do
+            find /usr/lib/vice /usr/share/vice /opt/vice -name "$f*" 2>/dev/null | grep -q . \
+              || { echo "missing VICE ROM: $f"; exit 1; }
+          done
       - run: make tools-check
       - run: make
       - name: Check sizes
@@ -25,6 +31,9 @@ jobs:
       - run: make vice-smoke
         env:
           DISPLAY: ":99"
+      - name: IEC LOAD/SAVE test (1541 only; the CMD FD ROMs are not used)
+        run: xvfb-run -a make iec-test IEC_DRIVES=1541 IEC_STOCK=build/baseline/kernal.bin
+        timeout-minutes: 15
       - uses: actions/upload-artifact@v4
         with:
           name: tool-versions

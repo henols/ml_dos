@@ -22,7 +22,7 @@ derived from [wallneradam/dolffydos](https://github.com/wallneradam/dolffydos).
 | `test/`, `utilities/`, `tools/` | Tests, helper utilities, build tools |
 | `docs/` | Specification, upstream record, conventions |
 | `.devcontainer/` | Dev environment |
-| `docs/ci/` | CI workflow awaiting install into `.github/workflows/` (see its README) |
+| `.github/workflows/` | CI (`build.yml`); uses only the C64 and 1541 ROMs |
 | `rom.cfg`, `Makefile` | Linker config and build (from upstream) |
 
 ## Build

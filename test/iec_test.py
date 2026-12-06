@@ -35,6 +35,8 @@ STOCK_PATHS = [
     "/usr/local/share/vice/C64/kernal-901227-03.bin",
     "/usr/share/vice/C64/kernal-901227-03.bin",
     "/usr/lib/vice/C64/kernal-901227-03.bin",
+    # stock ROM built and CRC-checked by `make baseline`
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build", "baseline", "kernal.bin"),
 ]
 
 DATA_SIZE = 16384
@@ -135,7 +137,7 @@ def main():
     kernal = os.path.abspath(args.kernal)
     if os.path.getsize(kernal) != 8192:
         sys.exit(f"{args.kernal} is not 8192 bytes")
-    stock = find_stock(args.stock)
+    stock = os.path.abspath(find_stock(args.stock))
     drives = [d for d in args.drives.split(",") if d]
     fast = [d for d in args.expect_fast.split(",") if d]
     for d in drives + fast:
