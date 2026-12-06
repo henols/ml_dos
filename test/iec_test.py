@@ -84,22 +84,34 @@ def make_disks(work):
             sys.exit(f"c1541 could not make base.{fmt}:\n" + r.stdout)
 
 
-def run_case(work, name, kernal, drive, cycles):
+def run_case(work, name, kernal, drive, cycles, video=None, trace=None):
+    """Run one LOAD+SAVE case. video: "pal" or "ntsc" (default: VICE's). trace:
+    {label: address} of KERNAL routines to count with VICE trace checkpoints;
+    the counts are returned in res["hits"]."""
     dtype, fmt = DRIVES[drive]
     img = os.path.join(work, f"{name}.{fmt}")
     shutil.copy(os.path.join(work, f"base.{fmt}"), img)
     # The delay loop lets the drive finish its own reset: a KERNAL that boots
     # faster than stock can otherwise reach the bus before a CMD FD is ready.
     keys = 'for i=1 to 5000:next\\nload"t",8\\nrun\\n'
-    log = run(["x64sc", "-default", "-sounddev", "dummy", "-warp",
-               "-kernal", kernal, "-drive8type", str(dtype), "-drive8truedrive",
-               "-8", img, "-limitcycles", str(cycles), "-keybuf", keys,
-               "-exitscreenshot", os.path.join(work, f"{name}.png")],
-              cwd=work, timeout=600).stdout
+    cmd = ["x64sc", "-default", "-sounddev", "dummy", "-warp"]
+    if video:
+        cmd.append("-" + video)
+    if trace:
+        mon = os.path.join(work, f"{name}.mon")
+        with open(mon, "w") as f:
+            f.write("".join(f"trace exec {addr:04x}\n" for addr in trace.values()) + "x\n")
+        cmd += ["-moncommands", mon]
+    cmd += ["-kernal", kernal, "-drive8type", str(dtype), "-drive8truedrive",
+            "-8", img, "-limitcycles", str(cycles), "-keybuf", keys,
+            "-exitscreenshot", os.path.join(work, f"{name}.png")]
+    log = run(cmd, cwd=work, timeout=600).stdout
     with open(os.path.join(work, f"{name}.log"), "w") as f:
         f.write(log)
 
-    res = {"name": name, "ok": False, "load": None, "save": None, "error": ""}
+    res = {"name": name, "ok": False, "load": None, "save": None, "error": "", "hits": {}}
+    for label, addr in (trace or {}).items():
+        res["hits"][label] = log.count(f"(Trace  exec {addr:04x})")
     out = os.path.join(work, f"{name}.result")
     copy = os.path.join(work, f"{name}.copy")
     for fname, dest in (("result,s", out), ("copy", copy)):

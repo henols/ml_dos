@@ -32,6 +32,7 @@ Python 3 and `crc32`. Run `make`; it produces `basic.bin` and `kernal.bin`.
 
     make tools-check   # check and record tool versions
     make dolffydos     # assemble the DolffyDOS reference
+    make dolffydos-baseline  # DolffyDOS reference results, see docs/BASELINE.md
     make vice-smoke    # start VICE headless and control it
     make baseline      # verify the stock ROMs against 901226-01 / 901227-03
 
