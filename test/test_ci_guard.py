@@ -73,6 +73,16 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertIn("ROM image", r.stdout)
 
+    def test_vice_rom_is_denied_in_any_listed_data_dir(self):
+        other = os.path.join(self.tmp.name, "vice2")
+        os.makedirs(os.path.join(other, "DRIVES"))
+        with open(os.path.join(other, "DRIVES", "d1541.bin"), "wb") as f:
+            f.write(b"vice drive rom text\n")
+        self.write("baseline/rom.sym", b"vice drive rom text\n")
+        r = self.guard(VICE_DATA_DIR="%s %s" % (self.vice, other))
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("ROM image", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
