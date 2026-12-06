@@ -1,0 +1,194 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*', 'release/*']
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release validation (requires the JiffyDOS drive ROM secret)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGES: >-
+    acme bsdextrautils cc65 libarchive-zip-perl make netcat-openbsd
+    python3 python3-venv vice xvfb xxd
+
+jobs:
+  # Mandatory checks. Uses no secrets, so it also runs for pull requests from forks.
+  build-and-test:
+    runs-on: ubuntu-24.04
+    env:
+      DISPLAY: ':99'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+          Xvfb :99 -screen 0 1024x768x24 &
+      - id: tools
+        run: make tools-check
+      - id: build
+        run: make
+      - id: layout
+        run: make layout-check LAYOUT_ARGS=--stock
+      - id: unit
+        run: make harness-test
+        continue-on-error: true
+      - id: dolffydos
+        run: make dolffydos
+        continue-on-error: true
+      - id: baseline
+        run: make baseline
+        continue-on-error: true
+      - id: dolffydos_baseline
+        run: make dolffydos-baseline
+        continue-on-error: true
+      - id: smoke
+        run: make vice-smoke
+        continue-on-error: true
+      - id: stock
+        run: make stock-test
+        continue-on-error: true
+      - name: Gate
+        if: always()
+        shell: bash
+        run: |
+          code() { [ "$1" = success ] && echo 0 || { [ "$1" = failure ] && echo 1 || echo missing; }; }
+          make ci-gate JIFFY_DIR=build/dolffydos-baseline STEPS="\
+            tools-check=$(code '${{ steps.tools.outcome }}') \
+            build=$(code '${{ steps.build.outcome }}') \
+            layout-check=$(code '${{ steps.layout.outcome }}') \
+            harness-test=$(code '${{ steps.unit.outcome }}') \
+            dolffydos=$(code '${{ steps.dolffydos.outcome }}') \
+            baseline=$(code '${{ steps.baseline.outcome }}') \
+            dolffydos-baseline=$(code '${{ steps.dolffydos_baseline.outcome }}') \
+            vice-smoke=$(code '${{ steps.smoke.outcome }}') \
+            stock-test=$(code '${{ steps.stock.outcome }}')" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Collect artifacts (text reports only)
+        if: always()
+        run: make ci-guard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-reports
+          path: build/ci-artifacts/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # Optional: needs a licensed JiffyDOS 1541 drive ROM, stored as the base64 secret
+  # JIFFYDOS_DRIVE_ROM_B64. Not run for fork PRs. Without the secret the result is an
+  # explicit SKIPPED, never a pass.
+  jiffydos:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    env:
+      JIFFY_B64: ${{ secrets.JIFFYDOS_DRIVE_ROM_B64 }}
+      DISPLAY: ':99'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+          Xvfb :99 -screen 0 1024x768x24 &
+      - name: Prepare JiffyDOS ROM
+        run: |
+          set +x
+          if [ -n "$JIFFY_B64" ]; then
+            printf '%s' "$JIFFY_B64" | base64 -d > "$RUNNER_TEMP/jiffy.bin"
+            echo "JIFFY_DRIVE_ROM=$RUNNER_TEMP/jiffy.bin" >> "$GITHUB_ENV"
+          else
+            echo "::notice::JiffyDOS drive ROM secret not set: jiffy-serial tests are SKIPPED"
+          fi
+      - id: build
+        run: make
+      - id: dolffydos_baseline
+        run: make dolffydos-baseline
+        continue-on-error: true
+      - name: Gate
+        if: always()
+        shell: bash
+        run: |
+          [ '${{ steps.dolffydos_baseline.outcome }}' = success ] && rc=0 || rc=1
+          make ci-gate JIFFY_DIR=build/dolffydos-baseline STEPS="dolffydos-baseline=$rc" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Delete JiffyDOS ROM
+        if: always()
+        run: rm -f "$RUNNER_TEMP/jiffy.bin"
+      - name: Collect artifacts (text reports only)
+        if: always()
+        run: make ci-guard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-reports-jiffydos
+          path: build/ci-artifacts/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # Release validation: cannot pass unless the JiffyDOS tests ran and passed.
+  release-validation:
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/release/') ||
+      (github.event_name == 'workflow_dispatch' && inputs.release)
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    env:
+      JIFFY_B64: ${{ secrets.JIFFYDOS_DRIVE_ROM_B64 }}
+      DISPLAY: ':99'
+    steps:
+      - name: Require JiffyDOS ROM secret
+        run: |
+          set +x
+          if [ -z "$JIFFY_B64" ]; then
+            echo "::error::Release validation needs the JIFFYDOS_DRIVE_ROM_B64 secret; JiffyDOS tests cannot be skipped"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+          Xvfb :99 -screen 0 1024x768x24 &
+      - name: Prepare JiffyDOS ROM
+        run: |
+          set +x
+          printf '%s' "$JIFFY_B64" | base64 -d > "$RUNNER_TEMP/jiffy.bin"
+          echo "JIFFY_DRIVE_ROM=$RUNNER_TEMP/jiffy.bin" >> "$GITHUB_ENV"
+      - run: make
+      - id: dolffydos_baseline
+        run: make dolffydos-baseline
+        continue-on-error: true
+      - name: Gate (JiffyDOS tests required)
+        shell: bash
+        run: |
+          [ '${{ steps.dolffydos_baseline.outcome }}' = success ] && rc=0 || rc=1
+          make ci-gate JIFFY_DIR=build/dolffydos-baseline CI_ARGS=--require-jiffy \
+            STEPS="dolffydos-baseline=$rc" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Delete JiffyDOS ROM
+        if: always()
+        run: rm -f "$RUNNER_TEMP/jiffy.bin"
+      - name: Collect artifacts (text reports only)
+        if: always()
+        run: make ci-guard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-reports-release
+          path: build/ci-artifacts/
+          retention-days: 30
+          if-no-files-found: warn

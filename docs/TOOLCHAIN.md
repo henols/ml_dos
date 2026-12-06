@@ -43,3 +43,9 @@ Versions observed while developing (Debian, not the container; refresh from the 
 | `make vice-smoke` | Build, start headless x64sc, read memory over the remote monitor (`127.0.0.1:6510`), create a D64 with c1541 |
 | `make baseline` | Build the stock ROMs into `build/baseline/`, verify them against 901226-01 / 901227-03 (size, CRC32, SHA-256, checksum bytes), write listings, map, symbols, memory map, and boot them in headless VICE. See `baseline/README.md` |
 | `make venv` | Create `.venv` from `tools/requirements.txt` |
+| `make layout-check` | Static ROM layout checks (size, checksum bytes, jump table, vectors, `rom.cfg` overlaps); `LAYOUT_ARGS=--stock` also compares with `baseline/` |
+| `make harness-test` | Unit tests of the harness, `tools/check-layout.py`, `tools/ci-report.py` and `tools/ci-guard.sh` |
+| `make ci-gate` | Summarize step results into `build/ci/report.{md,json}`; exit 1 if the gate fails (`STEPS`, `JIFFY_DIR`, `CI_ARGS=--require-jiffy`) |
+| `make ci-guard` | Copy only text reports into `build/ci-artifacts/` and refuse any ROM image |
+
+See `docs/ci/README.md` for the CI pipeline.
