@@ -31,3 +31,7 @@ Changes: arbitrary KERNAL selection, deadlines on all waits, request-id response
 process-group kill, headless `-console`, structured results. DolphinDOS/JiffyDOS-drive modes
 and `hyper_layout.py` were not imported. `harness/{config,ram,results}.py` are new MIT code.
 To update, diff the upstream files against these and re-apply by hand.
+
+## Reference analyses
+
+- `OPENROMS_ANALYSIS.md`: MEGA65 Open ROMs JiffyDOS compared with DolffyDOS, with a feature candidate register (KERNAL-010).

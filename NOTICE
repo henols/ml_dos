@@ -16,7 +16,7 @@ Third-party material:
 Reference repositories (git submodules in references/, not part of the ROM; see references/README.md):
 
 - dolffydos: MIT
-- open-roms (MEGA65): GPL-3.0
+- open-roms (MEGA65): LGPL-3.0-or-later (some BASIC files MIT)
 - meatloaf (idolpx): GPL-3.0
 - sd2iec (Ingo Korb): GPL-2.0 only
 - cbmbus_doc (mist64): see repository
