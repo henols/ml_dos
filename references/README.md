@@ -14,3 +14,7 @@ Never copy code from them into `kernal/` without checking the license first.
 
 Clone with `git clone --recursive`, or run `git submodule update --init --recursive`.
 Update a pin deliberately: `git -C references/<name> checkout <rev>`, then commit the gitlink and update this table.
+
+## Analysis documents
+
+- [Meatloaf protocol analysis](../docs/MEATLOAF_PROTOCOL.md) and [hardware test plan](../docs/MEATLOAF_TEST_PLAN.md) (pinned `meatloaf` @ `1afd1c3`).
