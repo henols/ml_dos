@@ -26,16 +26,22 @@ def connect(timeout=30):
 def command(sock, text, wait=0.5):
     sock.sendall(text.encode() + b"\n")
     time.sleep(wait)
-    sock.settimeout(1)
+    # Read until the monitor prompt "(C:$xxxx)" returns, so a slow emulator (CI) cannot truncate the reply.
+    deadline = time.time() + 15
     data = b""
-    try:
-        while True:
+    sock.settimeout(1)
+    while time.time() < deadline:
+        try:
             chunk = sock.recv(65536)
-            if not chunk:
+        except socket.timeout:
+            if re.search(rb"\(C:\$[0-9a-f]{4}\)\s*$", data):
                 break
-            data += chunk
-    except socket.timeout:
-        pass
+            continue
+        if not chunk:
+            break
+        data += chunk
+        if re.search(rb"\(C:\$[0-9a-f]{4}\)\s*$", data):
+            break
     return data.decode(errors="replace")
 
 
