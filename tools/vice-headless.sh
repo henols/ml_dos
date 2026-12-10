@@ -7,11 +7,6 @@ case "$1" in
 start)
 	kernal=${2:-kernal.bin}
 	basic=${3:+-basic $3}
-	export DISPLAY=${DISPLAY:-:99}
-	if ! pgrep -x Xvfb >/dev/null; then
-		Xvfb "$DISPLAY" -screen 0 800x600x24 >build/xvfb.log 2>&1 &
-		sleep 1
-	fi
 	x64sc -sounddev dummy -warp -kernal "$kernal" $basic \
 		-remotemonitor -remotemonitoraddress 127.0.0.1:6510 \
 		>build/vice.log 2>&1 &
