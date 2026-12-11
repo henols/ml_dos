@@ -278,7 +278,7 @@ Ordered from least to most invasive. None is implemented here.
 1. `iload` (`$0330`) / `isave` (`$0332`): replace LOAD / SAVE completely. A handler can detect a jiffy-capable device and otherwise `JMP nload`/`nsave` (stock). The stock routines are at `$F4A5` and `$F5ED`.
 2. `iopen`, `iclose`, `ichkin`, `ickout`, `iclrch`, `ibasin`, `ibsout`: per-channel hooks. The stock targets are the `nXXXX` labels in section 2.
 3. `acptr` and `ciout` are reached through fixed jump-table entries and are also called directly inside the KERNAL (`nload`, `nbasin`, `nbsout`, `nsave`, `openi`). A change there needs a config guard in `serial4.0.s` (see AGENTS.md rule on original sources).
-4. ROM space: segments in `rom.cfg` are padded with `$AA`; the ROM must stay 8,192 bytes. This document does not measure free space.
+4. ROM space: segments in `rom.cfg` are padded with `$AA`; the ROM must stay 8,192 bytes. Free space is measured in [ROM_BUDGET.md](ROM_BUDGET.md): there is none.
 
 ## 8. Verification
 

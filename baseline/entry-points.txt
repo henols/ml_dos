@@ -1,0 +1,6 @@
+# Protected KERNAL entry points of the STOCK build (KERNAL-014).
+# Jump table + signature at $FF80-$FFFF and the default indirect vectors (vectss).
+# Regenerate only with an approved change: tools/rom_budget.py --update-entry-points
+jumptable@FF80 034c5bff4ca3fd4c50fd4c15fd4c1afd4c18fe4cb9ed4cc7ed4c25fe4c34fe4c87ea4c21fe4c13ee4cdded4cefed4cfeed4c0ced4c09ed4c07fe4c00fe4cf9fd6c1a036c1c036c1e036c20036c22036c24036c26034c9ef44cddf54ce4f64cddf66c28036c2a036c2c034c9bf64c05e54c0ae54c00e55252425943fee2fc48ff
+vectss-len 32
+vectss 31ea66fe47fe4af391f20ef250f233f357f1caf1edf63ef12ff366fea5f4edf5
