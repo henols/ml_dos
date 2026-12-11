@@ -33,7 +33,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends $PACKAGES
-          Xvfb :99 -screen 0 1024x768x24 &
       - name: Install the VICE ROMs (the Ubuntu vice package ships none) - C64 and 1541 only
         run: |
           ver=$(dpkg-query -W -f='${Version}' vice | sed 's/[+~-].*//')
@@ -120,7 +119,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends $PACKAGES
-          Xvfb :99 -screen 0 1024x768x24 &
       - name: Install the VICE ROMs (the Ubuntu vice package ships none) - C64 and 1541 only
         run: |
           ver=$(dpkg-query -W -f='${Version}' vice | sed 's/[+~-].*//')
@@ -194,7 +192,6 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends $PACKAGES
-          Xvfb :99 -screen 0 1024x768x24 &
       - name: Install the VICE ROMs (the Ubuntu vice package ships none) - C64 and 1541 only
         run: |
           ver=$(dpkg-query -W -f='${Version}' vice | sed 's/[+~-].*//')
