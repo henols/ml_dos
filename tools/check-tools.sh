@@ -23,18 +23,6 @@ check() {
 	echo "$cmd: $ver" | tee -a "$out"
 }
 
-# package <command> <deb package>: version of the package that provides a tool without a version flag.
-package() {
-	cmd=$1
-	pkg=$2
-	if ! command -v "$cmd" >/dev/null 2>&1; then
-		echo "MISSING  $cmd" | tee -a "$out"
-		missing=1
-		return
-	fi
-	echo "$cmd: $pkg $(dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null)" | tee -a "$out"
-}
-
 check git
 check gh
 check ca65
@@ -42,13 +30,19 @@ check ld65
 check acme
 check make
 check python3
-python3 -c 'import venv, ensurepip' 2>/dev/null || { echo "MISSING  python3 venv/ensurepip" | tee -a "$out"; missing=1; }
-package crc32 libarchive-zip-perl
+# venv is only needed for the optional `make venv`; warn rather than fail.
+python3 -c 'import venv, ensurepip' 2>/dev/null || echo "WARN     python3 venv/ensurepip missing (only needed for make venv)" | tee -a "$out"
+command -v crc32 >/dev/null 2>&1 && echo "crc32: $(command -v crc32)" | tee -a "$out" || { echo "MISSING  crc32" | tee -a "$out"; missing=1; }
 check x64sc x64sc --version
-package c1541 vice
-package Xvfb xvfb
-package xxd xxd
-package hexdump bsdextrautils
-package nc netcat-openbsd
+check c1541 c1541 -silent -version
+check nc nc -h
+if command -v xxd >/dev/null 2>&1; then
+	check xxd xxd -v
+elif command -v od >/dev/null 2>&1; then
+	check od od --version
+else
+	echo "MISSING  xxd or od" | tee -a "$out"
+	missing=1
+fi
 
 exit $missing

@@ -7,7 +7,12 @@ set -e
 cd "$(dirname "$0")/.."
 targets=${DOLFFY_VARIANTS:-plain}
 [ "$targets" = all ] && targets="plain quickrun hyper hyper-quickrun ultimate"
-git submodule update --init references/dolffydos
+if [ ! -f references/dolffydos/kernal/Makefile ]; then
+	git submodule update --init references/dolffydos || {
+		echo "Cannot fetch references/dolffydos (offline?). Run 'git submodule update --init references/dolffydos' with network access." >&2
+		exit 1
+	}
+fi
 rm -rf build/dolffydos
 mkdir -p build/dolffydos
 cp -R references/dolffydos/kernal build/dolffydos/kernal

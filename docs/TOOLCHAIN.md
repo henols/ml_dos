@@ -12,8 +12,8 @@ It is not version-pinned: versions are recorded, not enforced.
 | python3, venv | `python3`, `python3-venv`, `python3-pip` | `checksum.py`, helper scripts |
 | crc32 | `libarchive-zip-perl` | ROM checks |
 | x64sc, c1541 | `vice` | emulation, disk images |
-| Xvfb | `xvfb` | headless display for VICE |
-| xxd, hexdump | `xxd`, `bsdextrautils` | hex inspection |
+| Xvfb | `xvfb` | optional; only for a VICE build with a GUI and no display |
+| xxd or od | `xxd`, `coreutils` | hex inspection |
 | nc | `netcat-openbsd` | monitor debugging |
 
 Optional (not in the image): `tools/install-optional.sh` installs sigrok-cli, PulseView, picocom, minicom.
