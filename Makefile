@@ -1,7 +1,7 @@
 all:
 	ca65 -g basic/basic.s
 	ca65 -g kernal/kernal.s
-	ld65 -C rom.cfg -o rom.bin basic/basic.o kernal/kernal.o -Ln rom.txt
+	ld65 -C rom.cfg -o rom.bin basic/basic.o kernal/kernal.o -Ln rom.txt -m rom.map
 	# if it's the unchanged 901226-01 image, use old checksum algorithm
 	sh -c "if [ $$(crc32 basic.bin) = cfdebff8 ]; then \
 		python3 checksum.py --old basic.bin 0xa0 0x1f52; \
@@ -12,6 +12,16 @@ all:
 
 clean:
 	rm -f basic/basic.o kernal/kernal.o basic.bin kernal.bin rom.bin
+
+# ROM space budget: occupancy report plus overflow, gap and entry point checks (KERNAL-014).
+# See docs/ROM_BUDGET.md. ROM_BUDGET_ARGS=--analyze adds unused/duplicate findings.
+ROM_BUDGET_ARGS ?=
+rom-budget: all
+	mkdir -p build
+	python3 tools/rom_budget.py --check $(ROM_BUDGET_ARGS) | tee build/rom-budget.txt
+
+budget-test:
+	python3 test/test_rom_budget.py -v
 
 tools-check:
 	tools/check-tools.sh
@@ -57,4 +67,4 @@ stock-test:
 	python3 test/fixtures.py --check
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
-.PHONY: all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test
+.PHONY: rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test
