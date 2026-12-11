@@ -8,3 +8,4 @@
 - Updating upstream: see `UPSTREAM.md`. Updating a reference pin: see `../references/README.md`.
 - Reference repositories are read-only. Check the license before reusing any code (see `NOTICE`).
 - Review checklist: size is 8,192 bytes; STOCK checksum unchanged; `git diff 5af165d HEAD -- basic` shows only intended changes; CI passes.
+- New RAM variable: add a row to `MEMORY_MAP.md` (address, size, owner, lifetime) and run `make memmap-check`.

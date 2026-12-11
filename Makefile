@@ -58,3 +58,7 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 .PHONY: all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test
+
+.PHONY: memmap-check
+memmap-check: all
+	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
