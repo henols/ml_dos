@@ -82,19 +82,21 @@ def main():
     basic = open(sys.argv[2], "rb").read()
     sock = connect()
     command(sock, "")
-    # Connecting halts the emulator. Break at BASIC's input loop ($A480, after READY. is printed), then resume.
-    command(sock, "break a480")
-    sock.sendall(b"x\n")
-    sock.settimeout(60)
-    seen = b""
-    try:
-        while b"a480" not in seen.lower():
-            chunk = sock.recv(4096)
-            if not chunk:
-                sys.exit("VICE monitor closed before the BASIC prompt")
-            seen += chunk
-    except socket.timeout:
-        sys.exit("VICE did not reach the BASIC input loop within 60 s")
+    # Connecting halts the emulator. A fast machine may already be at the prompt, and the BASIC input loop
+    # ($A480) is not reached again then, so only break and resume when READY. is not on screen yet.
+    if "READY." not in screen_text(dump(sock, 0x0400, 0x0400 + 999)):
+        command(sock, "break a480")
+        sock.sendall(b"x\n")
+        sock.settimeout(60)
+        seen = b""
+        try:
+            while b"a480" not in seen.lower():
+                chunk = sock.recv(4096)
+                if not chunk:
+                    sys.exit("VICE monitor closed before the BASIC prompt")
+                seen += chunk
+        except socket.timeout:
+            sys.exit("VICE did not reach the BASIC input loop within 60 s")
     text = screen_text(dump(sock, 0x0400, 0x0400 + 999))
     if "READY." not in text:
         sys.exit("no READY. prompt on screen:\n" + text)

@@ -43,6 +43,27 @@ iec-test:
 
 harness-test:
 	python3 test/test_harness.py -v
+	python3 test/test_layout.py -v
+	python3 test/test_ci_report.py -v
+	python3 test/test_ci_guard.py -v
+
+# Static ROM layout checks (no emulator). LAYOUT_ARGS=--stock also requires the stock
+# hashes, jump table and vectors.
+LAYOUT_ARGS ?=
+layout-check: all
+	python3 tools/check-layout.py $(LAYOUT_ARGS)
+
+# CI gate: STEPS="build=0 stock-test=1"; JIFFY_DIR=build/dolffydos-baseline adds the JiffyDOS
+# results (SKIPPED without a ROM); CI_ARGS=--require-jiffy is release validation.
+STEPS ?=
+JIFFY_DIR ?=
+CI_ARGS ?=
+ci-gate:
+	python3 tools/ci-report.py $(foreach s,$(STEPS),--step $(s)) $(if $(JIFFY_DIR),--jiffy-dir $(JIFFY_DIR)) $(CI_ARGS)
+
+# Collect only text reports into build/ci-artifacts and refuse any ROM image (see tools/ci-guard.sh).
+ci-guard:
+	sh tools/ci-guard.sh
 
 regress: all
 	python3 test/regress.py
@@ -57,4 +78,4 @@ stock-test:
 	python3 test/fixtures.py --check
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
-.PHONY: all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test
+.PHONY: all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard
