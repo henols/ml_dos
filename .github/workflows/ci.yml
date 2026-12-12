@@ -60,7 +60,10 @@ jobs:
         run: make dolffydos
         continue-on-error: true
       - id: baseline
-        run: make baseline
+        run: |
+          pgrep -a x64sc || true
+          pkill -x x64sc || true
+          make baseline || { tail -n 40 build/vice.log build/xvfb.log; exit 1; }
         continue-on-error: true
       - id: dolffydos_baseline
         run: make dolffydos-baseline
