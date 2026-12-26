@@ -7,3 +7,4 @@ JIFFY_GATE  21  2  JS_STOCK: jmp $F96F (DolphinDOS send engine) became jmp JS_SL
 JIFFY_TX    91  2  JS_TX: cli added before the final rts (isour returns with IRQs enabled); segment is one byte longer
 JIFFY_RECV  20  1  JR_MORE now begins with cli (every ACPTR returns with IRQs enabled): bvc operand is one byte shorter
 JIFFY_RECV  22  1  same, bmi operand
+JIFFY_RECV  14  2  JR_ONE: jsr JT_RX became jsr JR_WAIT (bounded first-edge wait, then jmp JT_RX); same 3 cycles

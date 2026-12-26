@@ -10,6 +10,7 @@
 
         .export JD_BANKSET, JDISP, JR_ONE, JR_MORE, JT_RX, JD_ACPSTOCK
         .export JT_WC, JT_RG
+        .export JR_WAIT
 
 ; -----------------------------------------------------------------------------
 ; JD_BANKSET - receive setup, once per transfer
@@ -78,7 +79,8 @@ JDISP:                          ; ACPTR fork ($ee18 jmp JDISP)
 JR_ONE:
         jsr JD_BANKSET       ; DDRA out + capture VIC bank + park (DATA asserted, bank preserved)
         stx JRX              ; preserve caller's X across JT_RX if a looped stability variant uses X
-        jsr JT_RX            ; The stock LOAD carries the ,1/relocate flag in X across
+        jsr JR_WAIT          ; PORT: upstream `jsr JT_RX`; JR_WAIT bounds the first-edge wait, then jmp JT_RX.
+                             ; The stock LOAD carries the ,1/relocate flag in X across
         bit JT_TERM          ; the two load-address ACPTRs ($f4d5/$f4e0 -> $f4e5 txa/bne); losing it
         bvc JR_MORE          ; mis-relocates LOAD"$"/LOAD"name" (no ,1) into the file's own address.
         bmi JR_MORE          ; (A = byte survives `bit`; DATA-in high / CLK-in low = more, not EOI)
@@ -182,3 +184,35 @@ JT_MK_ACK:
 JD_ACPSTOCK:
         jsr clkhi
         jmp acp00a
+
+; -----------------------------------------------------------------------------
+; JR_WAIT - bounded wait for the drive's ready edge, then JT_RX (KERNAL-020)
+; PORT: not in upstream. JT_WC waits forever with IRQs masked; stock acptr reports a read
+;       timeout instead. The wait is done here, outside the timed window, so JT_RX stays
+;       byte-identical to upstream.
+; CONTRACT
+;   Entry:    jsr from JR_ONE after JD_BANKSET and `stx JRX`; I flag set.
+;   Reads:    D2PRA bit 6 (CLK in high = drive ready), JRX.
+;   Writes:   JT_TERM (outer counter, overwritten by JT_RX).
+;   Exit:     ready -> jmp JT_RX (returns to JR_ONE). Timeout (about 0.7 s) -> X restored,
+;             return address dropped, STATUS bit 1 set and the bus released through stock
+;             csberr (cli, carry clear, dlabye's JD_RELEASE from main clears JFLAG bit 7), returning to ACPTR's caller.
+;   Clobbers: A, X (X restored on timeout; JT_RX clobbers it otherwise, JR_MORE restores it).
+; -----------------------------------------------------------------------------
+JR_WAIT:
+        ldx #$00
+        stx JT_TERM
+JR_WL:
+        bit D2PRA
+        bvs JR_WGO           ; CLK in high -> drive ready
+        dex
+        bne JR_WL
+        dec JT_TERM
+        bne JR_WL
+        ldx JRX
+        pla
+        pla                  ; drop the return into JR_ONE
+        lda #$02             ; ST = 2 read timeout
+        jmp csberr
+JR_WGO:
+        jmp JT_RX

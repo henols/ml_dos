@@ -7,7 +7,7 @@ Builds the STOCK and NOTAPE ROMs out of tree (never touches the STOCK files) and
     stub or a verbatim copy there; the removed cassette code is gone;
   * the empty JIFFYROM region is $AA fill;
   * the final build/jiffy ROM (make jiffy-config) differs from kernal.bin only in the TAPE area and
-    the three-byte ACPTR splice at $EE18.
+    the two three-byte splices (ACPTR $EE18, dlabye $EE03).
 Run: python3 test/test_notape.py -v
 """
 import hashlib
@@ -27,7 +27,7 @@ JIFFY_START, JIFFY_END = 0xF92F, 0xFB8D
 DETECT_SPLICES = [(0xED60, 0xED61), (0xED8E, 0xED91), (0xEE04, 0xEE05)]
 STUBS = ["tapeh", "zzz", "cste1", "cste2", "faf", "fah", "trd", "twrt", "rblk", "wblk", "jtp20",
          "read", "wrtn", "wrtz", "rd300", "cmpste", "incsal", "incr"]
-ACPTR_SPLICE = range(0xEE18, 0xEE1B)   # KERNAL-020: jsr clkhi -> jmp JDISP (make jiffy-config only)
+ACPTR_SPLICE = list(range(0xEE03, 0xEE06)) + list(range(0xEE18, 0xEE1B))   # KERNAL-020: dlabye jsr scatn -> jsr JD_RELEASE; acptr jsr clkhi -> jmp JDISP (make jiffy-config only)
 KEPT = [("rd300", 9), ("cmpste", 10), ("incsal", 7)]
 
 

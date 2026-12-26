@@ -101,6 +101,7 @@ harness-test:
 	python3 test/test_iec_state.py
 	python3 test/test_jiffy_contract.py
 	python3 test/test_jiffy_timing.py
+	python3 test/test_jiffy_recv.py
 
 # KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
 # ACME build of the pinned DolffyDOS (see docs/JIFFY_PROVENANCE.md). Not part of the ROM image.

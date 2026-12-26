@@ -493,3 +493,13 @@ the tag from `[DER]`/`[UP]` to `[MEAS]`.
 Manifest check for all DD symbols named here: `tools/check-jiffy-manifest.sh` (verifies the pinned build and `JIFFY_EXTRACTION.md` addresses).
 
 The statements marked `[DER]` in this document can be reproduced by summing the 6510 cycle counts of the quoted instruction sequences, and by the script in 5.5.
+
+## Fast receive wiring (KERNAL-020)
+
+In the NOTAPE JIFFY config (`make jiffy-config`) `jiffy_recv.s` is linked at `$F92F`-`$F9xx`
+(fixed addresses keep the timed `JT_RX` window inside one page). ACPTR's first `jsr clkhi`
+at `$EE18` becomes `jmp JDISP`: JFLAG bit 7 set uses the fast path, clear rejoins stock at `acp00a`.
+`JR_WAIT` bounds the wait for the first CLK edge (~0.7 s) and ends in stock `csberr` (STATUS bit 1,
+X restored, stack unwound). `JD_RELEASE` replaces `jsr scatn` in `dlabye` and clears JFLAG bit 7 at
+UNTLK/UNLSN. STOCK is unchanged. Host test: `test/test_jiffy_recv.py`; cycle timing still needs a real
+JiffyDOS drive (JT_RX offset discrepancy in JIFFY_EXTRACTION.md §5.1 remains open).
