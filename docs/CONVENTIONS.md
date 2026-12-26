@@ -9,3 +9,4 @@
 - Reference repositories are read-only. Check the license before reusing any code (see `NOTICE`).
 - Review checklist: size is 8,192 bytes; STOCK checksum unchanged; `git diff 5af165d HEAD -- basic` shows only intended changes; CI passes.
 - New RAM variable: add a row to `MEMORY_MAP.md` (address, size, owner, lifetime) and run `make memmap-check`.
+- Ported JiffyDOS routines (`kernal/jiffy/`): keep upstream comments and instruction order, tag each file with its `ORIGIN`, mark every deviation with `PORT:`, give every routine a `CONTRACT` block, and run `make jiffy-port` after any change (see `JIFFY_PROVENANCE.md`).

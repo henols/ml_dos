@@ -75,10 +75,16 @@ iec-test:
 
 harness-test:
 	python3 test/test_harness.py -v
+	python3 test/test_jiffy_compare.py -v
 	python3 test/test_layout.py -v
 	python3 test/test_ci_report.py -v
 	python3 test/test_ci_guard.py -v
 	python3 test/test_iec_state.py
+
+# KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
+# ACME build of the pinned DolffyDOS (see docs/JIFFY_PROVENANCE.md). Not part of the ROM image.
+jiffy-port: all
+	python3 tools/jiffy_compare.py
 
 # Static ROM layout checks (no emulator). LAYOUT_ARGS=--stock also requires the stock
 # hashes, jump table and vectors.
@@ -112,6 +118,6 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: jiffy-port jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
