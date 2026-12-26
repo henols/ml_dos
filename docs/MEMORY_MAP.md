@@ -387,6 +387,7 @@ Names here are the DolffyDOS names, not assembled symbols, and are therefore not
 |---|---|---|---|---|---|
 | `$0334` | 1 | `JT_TERM` | jiffy receive | operation | Holds flags after read 3 for the terminal/EOI decision. Written and read inside one `acptr` with IRQs disabled. Shared with `JRX/JSEDGE` state only because receive and send never overlap |
 | `$0335-$033B` | 7 | jiffy receive/send state | jiffy IEC | operation | Same window as `$0334`. Free for applications between IEC byte transfers |
+| `$03FC-$03FF` | 4 | `ist_dev`, `ist_flags`, `ist_pend`, `ist_spare` | jiffy IEC state (KERNAL-017) | addressing until UNTALK/UNLISTEN, error, CLALL or reset | Protocol state block, see `docs/IEC_STATE.md`. Application-free in STOCK. Not in the tape buffer and not in the byte-transfer scratch window, so it survives between bytes of one transfer |
 | `$033C-$033E` | 3 | `JS_S1`, `JS_S3`, `JS_S4` | jiffy send | operation | **Overlaps the tape buffer.** Allowed only while no tape channel is open; nothing runs during a serial transfer, but a cassette operation interleaved with an IEC one would corrupt them. Proposal: move them into `$0335-$033B` so tape is not involved |
 | flag byte (proposal: `$033B`) | 1 | `JD_ARMED` (replaces `$9E` bit 7) | jiffy IEC | until next TALK/LISTEN/UNTALK/UNLISTEN | Set by the detection probe, cleared by the next command byte and by UNTALK/UNLISTEN |
 | stack | 1-2 | | `JD_DOPROBE` pushes X; `JT_RX` pushes A | operation | One byte each, both released before return |
