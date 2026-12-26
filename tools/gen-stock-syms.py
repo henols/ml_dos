@@ -9,7 +9,7 @@ import re
 import sys
 
 LABELLED = {  # name: expected address
-    "isr01": 0xED66, "clklo": 0xEE8E, "clkhi": 0xEE85, "datahi": 0xEE97,
+    "isr01": 0xED66, "scatn": 0xEDBE, "clklo": 0xEE8E, "clkhi": 0xEE85, "datahi": 0xEE97,
     "acp00a": 0xEE1B, "ld40": 0xF4F3, "ld64": 0xF524,
 }
 # name: (address, expected bytes at kernal.bin offset address-$E000, meaning)

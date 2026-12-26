@@ -9,7 +9,7 @@
         .include "jiffy_vars.inc"
         .include "stock_syms.inc"
 
-        .export JD_LOOPCHK, JD_CAP
+        .export JD_LOOPCHK, JD_CAP, JD_RELEASE
 
         .segment "JIFFY_DETECT"
 
@@ -106,3 +106,20 @@ JD_CAP:
         lda BSOUR            ; command/data byte currently being clocked out
         sta PRTY             ; stash it for the TALK gate above
         jmp clklo            ; perform the original CLK-assert, rts to $ed62
+
+; -----------------------------------------------------------------------------
+; JD_RELEASE - spliced in at stock `dlabye` (jsr scatn), KERNAL-018. No upstream counterpart.
+; CONTRACT
+;   Entry:    jsr in place of `jsr scatn`; reached from UNTALK, UNLISTEN and every bus error
+;             (nodev / frmerr / csberr), i.e. whenever the addressed device is let go.
+;   Writes:   JFLAG bit 7 cleared: no capability survives the device that was probed.
+;   Exit:     tail-jumps scatn (release ATN), which returns to the splice's caller.
+;   Clobbers: A (X and Y preserved). The flags are rewritten by scatn.
+; PORT: a separate segment so the upstream comparison of JIFFY_DETECT stays byte-exact.
+; -----------------------------------------------------------------------------
+        .segment "JIFFY_STUB"
+JD_RELEASE:
+        lda JFLAG
+        and #$7f
+        sta JFLAG
+        jmp scatn

@@ -1,3 +1,6 @@
+.ifdef JIFFY_DETECT
+	.import JD_CAP, JD_LOOPCHK, JD_RELEASE
+.endif
 	.segment "SERIAL"
 ;command serial bus device to talk
 ;
@@ -59,7 +62,11 @@ isr03	jsr debpia      ;wait for data to go low
 ;
 noeoi	jsr debpia      ;wait for data high
 	bcc noeoi
+.ifdef JIFFY_DETECT
+	jsr JD_CAP      ;JiffyDOS: remember the byte, then set clock low
+.else
 	jsr clklo       ;set clock low
+.endif
 ;
 ; set to send data
 ;
@@ -87,8 +94,13 @@ isrclk	jsr clkhi       ;clock hi
 	and #$ff-$20    ;data high
 	ora #$10        ;clock low
 	sta d2pra
+.ifdef JIFFY_DETECT
+	jmp JD_LOOPCHK  ;JiffyDOS: dec count, probe before last command bit
+	nop
+.else
 	dec count
 	bne isr01
+.endif
 	lda #$04        ;set timer for 1ms
 	sta d1t2h
 	lda #timrb      ;trigger timer
@@ -172,7 +184,12 @@ unlsn	lda #$3f        ;unlisten command
 	jsr list1       ;send it
 ;
 ; release all lines
-dlabye	jsr scatn       ;always release atn
+dlabye
+.ifdef JIFFY_DETECT
+	jsr JD_RELEASE  ;always release atn, forget JiffyDOS capability
+.else
+	jsr scatn       ;always release atn
+.endif
 ; delay then release clock and data
 ;
 dladlh	txa             ;delay approx 60 us

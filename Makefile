@@ -32,8 +32,10 @@ config-test:
 jiffy-config: all
 	mkdir -p build/jiffy
 	ca65 -g -D NOTAPE basic/basic.s -o build/jiffy/basic.o
-	ca65 -g -D NOTAPE kernal/kernal.s -o build/jiffy/kernal.o
-	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o
+	ca65 -g -D NOTAPE -D JIFFY_DETECT kernal/kernal.s -o build/jiffy/kernal.o
+	python3 tools/gen-stock-syms.py rom.txt kernal.bin build/jiffy/stock_syms.inc
+	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_detect.s -o build/jiffy/jiffy_detect.o
+	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o
 	cd build/jiffy && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
 		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
@@ -55,6 +57,8 @@ budget-test:
 notape-test: all jiffy-config
 	python3 test/test_notape.py -v
 	python3 test/test_notape_vice.py -v
+	python3 test/test_jiffy_detect.py
+	python3 test/test_jiffy_detect_vice.py -v
 	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/jiffy/rom.map --bin build/jiffy/kernal.bin --labels build/jiffy/rom.lbl --check
 	python3 tools/check-layout.py --kernal build/jiffy/kernal.bin --basic build/jiffy/basic.bin --cfg rom-jiffy.cfg
 
