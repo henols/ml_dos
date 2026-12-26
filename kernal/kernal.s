@@ -1,4 +1,5 @@
 .feature labels_without_colons, pc_assignment
+.include "config.inc"
 
 .include "declare.s"
 .include "editor.1.s"

@@ -12,7 +12,20 @@ all:
 
 clean:
 	rm -f basic/basic.o kernal/kernal.o basic.bin kernal.bin rom.bin
+	rm -rf $(addprefix build/,$(CONFIGS))
 	rm -rf build/jiffy
+
+# Build configurations (KERNAL-015): output in build/<CONFIG>/. See docs/BUILD_CONFIGS.md.
+CONFIGS := STOCK JIFFY MEATLOAF DEBUG
+CONFIG ?= STOCK
+config:
+	python3 tools/build_config.py $(CONFIG)
+
+configs:
+	@for c in $(CONFIGS); do python3 tools/build_config.py $$c --quiet || exit 1; done
+
+config-test:
+	python3 test/test_build_config.py -v
 
 # NOTAPE configuration (issue #24): KERNAL without the cassette code. Output in build/jiffy/ only;
 # the STOCK files in the repository root are never touched.
@@ -79,6 +92,7 @@ harness-test:
 	python3 test/test_layout.py -v
 	python3 test/test_ci_report.py -v
 	python3 test/test_ci_guard.py -v
+	python3 test/test_build_config.py -v
 	python3 test/test_iec_state.py
 
 # KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
@@ -118,6 +132,6 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: jiffy-port jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: config configs config-test jiffy-port jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
