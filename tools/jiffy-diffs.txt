@@ -1,0 +1,5 @@
+# Accepted differences between the ca65 port and the upstream ACME build (tools/jiffy_compare.py).
+# Format: SEGMENT  OFFSET  LENGTH  reason          (offset/length in bytes from the segment start)
+# Every entry is the operand of an absolute jmp: same 3 cycles, different (stock) target.
+JIFFY_RECV   5  2  JDISP: jmp $F841 (DolphinDOS ACPTR fork) became jmp JD_ACPSTOCK (jsr clkhi / jmp acp00a)
+JIFFY_GATE  21  2  JS_STOCK: jmp $F96F (DolphinDOS send engine) became jmp JS_SLOW (jsr datahi / jmp isour_go)

@@ -10,6 +10,9 @@ Third-party material:
   (derived from https://github.com/mist64/cbmsrc). That repository states no license;
   these files are kept unchanged and are not relicensed here.
 - JiffyDOS-compatible fast IEC: derived from https://github.com/wallneradam/dolffydos (MIT, Adam Wallner).
+  `kernal/jiffy/*.s` and `kernal/jiffy/jiffy_cal.inc` are ca65 ports of its routines and calibration constants
+  (KERNAL-016) at commit 66fa51d7f4fefc812c14625bd1e87ce5e8ae46ad; licence in `test/LICENSE.dolffydos`;
+  per-routine provenance in `docs/JIFFY_PROVENANCE.md`.
 - Test harness (`test/harness/`, `test/regress.py`): adapted from https://github.com/wallneradam/dolffydos `test/`
   at commit 66fa51d7f4fefc812c14625bd1e87ce5e8ae46ad (MIT, Adam Wallner); licence in `test/LICENSE.dolffydos`.
 
