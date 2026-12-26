@@ -13,7 +13,8 @@
 ; JiffyDOS fast-LOAD receiver calibration (sourced from kernal.asm when JD_ENABLE=1).
 ; The tight LOAD-body core JT_RX issues one DATA-release sync edge per byte and reads
 ; $DD00 four times; the drive edge-locks to the release and bursts 4 bit-pairs.
-; Inter-read fills are in BYTES ($ea = 2 cyc each). Reads target ~+4/+14/+25/+36.
+; Inter-read fills are in BYTES ($ea = 2 cyc each). Reads land at +16/+26/+36/+48 from the edge write (KERNAL-019: measured by
+; tools/jiffy_timing.py; upstream's "+4/+14/+25/+36" used another reference point, see docs/JIFFY_TIMING.md).
 JT_USESTAB = 1   ; 1 = CLK-in stability confirm (anti-jitter), 0 = single CLK check
 JT_STAB = 1      ; one confirm read is enough for NTSC; higher values slow every LOAD byte
 JT_R0 = 5        ; edge->read0 ~+16 (only working steady-state offset; window is razor-thin)
@@ -22,6 +23,9 @@ JT_R2 = 0        ; read1->read2 extra gap (on top of lsr lsr + eor#$07)
 JT_R3 = 1        ; read2->read3 extra gap (centers PAL/NTSC slot4)
 JT_TG = 0        ; read3->terminal sample pad (0: the 2cyc moved into the abs-load ACK `lda JPARK`)
 JT_BLANK = 0     ; 0 = screen ON + raster guard (final), 1 = blank scaffold (debug)
+.if (JT_BLANK <> 0) .and (.not .defined(JIFFY_DEBUG_BLANK))
+        .error "JT_BLANK=1 is a bring-up scaffold; assemble with -D JIFFY_DEBUG_BLANK to use it"
+.endif
 
 ; --- fast SAVE (send, JS_*) calibration ---
 ; The send core JS_TX issues one CLK-release sync edge per byte, then writes $DD00

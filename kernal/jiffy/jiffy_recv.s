@@ -45,7 +45,7 @@ JD_BANKSET:                  ; receive: DDRA out + capture bank + park (DATA ass
 ; JR_ONE CONTRACT
 ;   Entry:    from JDISP; X = caller's X (LOAD relocate flag, preserved).
 ;   Writes:   STATUS bit 6 on EOI; JV/JC/JEDGE/JPARK (JD_BANKSET); JRX.
-;   Exit:     rts with A = byte, carry clear. IRQs stay masked except after an EOI byte (cli).
+;   Exit:     rts with A = byte, carry clear, IRQs enabled (cli), as stock acptr.
 ; JT_RX CONTRACT
 ;   Entry:    DDRA set, DATA asserted (JD_BANKSET ran), I flag set.
 ;   Reads:    D2PRA x5, JEDGE, JPARK, JC, VIC_RASTER, VIC_CTRL1.
@@ -87,10 +87,10 @@ JR_ONE:
         ora #$40
         sta STATUS
         pla
-        cli                  ; last byte -> restore interrupts
 JR_MORE:
+        cli                  ; stock acptr contract: every ACPTR returns with IRQs enabled (serial4.0.s)
         ldx JRX              ; restore caller's X (the relocate flag)
-        clc                  ; (more) keep IRQs masked between bytes (no per-byte jitter)
+        clc
         rts
 JT_RX:
 JT_WC:

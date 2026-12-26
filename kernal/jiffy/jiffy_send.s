@@ -52,7 +52,7 @@ JS_PREP:
 ;   Reads:    BSOUR, R2D2, D2PRA (DATA in), VIC_RASTER, VIC_CTRL1.
 ;   Writes:   D2PRA (park, edge, four slots, optional EOI marker, re-park); JSEDGE, JSPARK,
 ;             JS_S1..JS_S4.
-;   Exit:     rts, CLK asserted / DATA released (re-parked). A, Y clobbered, X preserved.
+;   Exit:     rts, CLK asserted / DATA released (re-parked), IRQs enabled (cli). A, Y clobbered, X preserved.
 ;   Timing:   from the sync edge the four $DD00 writes land at +11/+24/+35/+48 cycles; the
 ;             sequence from `sta D2PRA` (edge) to slot4 must stay contiguous.
 ; -----------------------------------------------------------------------------
@@ -114,6 +114,7 @@ JS_RP:
         lda JSPARK
 JS_MK_RP:
         sta D2PRA            ; re-park: CLK-out asserted (drive re-arms for next byte), bank preserved
+        cli                  ; stock isour contract: CIOUT returns with IRQs enabled (sei at $ED40, cli at its end)
         rts
 
 ; -----------------------------------------------------------------------------
@@ -121,7 +122,7 @@ JS_MK_RP:
 ; CONTRACT
 ;   Entry:    jmp from isour, I flag set, BSOUR = byte, Y = caller's Y.
 ;   Reads:    JFLAG bit 7, D2PRA bit 3 (ATN out).
-;   Exit:     fast path: rts with carry clear (CIOUT success), Y preserved, IRQs stay masked.
+;   Exit:     fast path: rts with carry clear (CIOUT success), Y preserved, IRQs enabled (cli in JS_TX).
 ;             otherwise JS_STOCK -> JS_SLOW -> continues the stock isour at isour_go.
 ;   Clobbers: A (and flags).
 ; -----------------------------------------------------------------------------
@@ -130,8 +131,8 @@ JS_MK_RP:
 ; JiffyDOS drive ($9e bit7) and we are past the ATN command phase (ATN-out released),
 ; fast-send the buffered byte ($95) via JS_TX; else fall through to the stock engine
 ; ($f96f: Dolphin parallel probe / serial). Preserves Y (JS_TX uses it as table idx);
-; A is caller-saved by CIOUT, X is untouched by JS_TX. IRQs stay masked (sei at $ed40)
-; through the burst and are re-enabled by the stock close at end of SAVE.
+; A is caller-saved by CIOUT, X is untouched by JS_TX. IRQs are masked (sei at $ed40)
+; through the burst and re-enabled by JS_TX (cli) like the stock isour exit.
 JS_GATE:
         lda JFLAG
         bpl JS_STOCK         ; not jiffy-armed -> stock send
