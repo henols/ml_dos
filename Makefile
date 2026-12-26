@@ -13,6 +13,7 @@ all:
 clean:
 	rm -f basic/basic.o kernal/kernal.o basic.bin kernal.bin rom.bin
 	rm -rf $(addprefix build/,$(CONFIGS))
+	rm -rf build/jiffy
 
 # Build configurations (KERNAL-015): output in build/<CONFIG>/. See docs/BUILD_CONFIGS.md.
 CONFIGS := STOCK JIFFY MEATLOAF DEBUG
@@ -26,6 +27,21 @@ configs:
 config-test:
 	python3 test/test_build_config.py -v
 
+# NOTAPE configuration (issue #24): KERNAL without the cassette code. Output in build/jiffy/ only;
+# the STOCK files in the repository root are never touched.
+jiffy-config: all
+	mkdir -p build/jiffy
+	ca65 -g -D NOTAPE basic/basic.s -o build/jiffy/basic.o
+	ca65 -g -D NOTAPE kernal/kernal.s -o build/jiffy/kernal.o
+	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o
+	cd build/jiffy && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
+		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
+	else \
+		python3 ../../checksum.py --new basic.bin 0xa0 0x1f52; \
+	fi
+	python3 tools/notape-balance.py build/jiffy/kernal.bin kernal.bin
+	test `wc -c < build/jiffy/kernal.bin` -eq 8192
+
 # ROM space budget: occupancy report plus overflow, gap and entry point checks (KERNAL-014).
 # See docs/ROM_BUDGET.md. ROM_BUDGET_ARGS=--analyze adds unused/duplicate findings.
 ROM_BUDGET_ARGS ?=
@@ -35,6 +51,12 @@ rom-budget: all
 
 budget-test:
 	python3 test/test_rom_budget.py -v
+
+notape-test: all jiffy-config
+	python3 test/test_notape.py -v
+	python3 test/test_notape_vice.py -v
+	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/jiffy/rom.map --bin build/jiffy/kernal.bin --labels build/jiffy/rom.lbl --check
+	python3 tools/check-layout.py --kernal build/jiffy/kernal.bin --basic build/jiffy/basic.bin --cfg rom-jiffy.cfg
 
 tools-check:
 	tools/check-tools.sh
@@ -66,10 +88,17 @@ iec-test:
 
 harness-test:
 	python3 test/test_harness.py -v
+	python3 test/test_jiffy_compare.py -v
 	python3 test/test_layout.py -v
 	python3 test/test_ci_report.py -v
 	python3 test/test_ci_guard.py -v
 	python3 test/test_build_config.py -v
+	python3 test/test_iec_state.py
+
+# KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
+# ACME build of the pinned DolffyDOS (see docs/JIFFY_PROVENANCE.md). Not part of the ROM image.
+jiffy-port: all
+	python3 tools/jiffy_compare.py
 
 # Static ROM layout checks (no emulator). LAYOUT_ARGS=--stock also requires the stock
 # hashes, jump table and vectors.
@@ -103,6 +132,6 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: config configs config-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: config configs config-test jiffy-port jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt

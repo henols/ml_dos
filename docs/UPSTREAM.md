@@ -33,6 +33,12 @@ process-group kill, headless `-console`, structured results. DolphinDOS/JiffyDOS
 and `hyper_layout.py` were not imported. `harness/{config,ram,results}.py` are new MIT code.
 To update, diff the upstream files against these and re-apply by hand.
 
+## Ported JiffyDOS routines
+
+`kernal/jiffy/` holds ca65 ports of the DolffyDOS routines at `66fa51d` (MIT, Adam Wallner). Provenance per routine, deviations and
+the comparison method are in [JIFFY_PROVENANCE.md](JIFFY_PROVENANCE.md). When the pin moves, re-run `make jiffy-port`: it fails if
+the upstream bytes of a ported routine changed.
+
 ## Reference analyses
 
 - `OPENROMS_ANALYSIS.md`: MEGA65 Open ROMs JiffyDOS compared with DolffyDOS, with a feature candidate register (KERNAL-010).

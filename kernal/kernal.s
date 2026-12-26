@@ -19,13 +19,20 @@
 .include "save.s"
 .include "time.s"
 .include "errorhandler.s"
+.ifdef NOTAPE
+.include "extensions/notape.s"
+.else
 .include "tapefile.s"
 .include "tapecontrol.s"
 .include "read.s"
 .include "write.s"
+.endif
 .include "init.s"
 .include "rs232nmi.s"
 .include "irqfile.s"
 .include "patches.s"
 .include "vectors.s"
 
+.ifdef JIFFY_IEC_STATE
+.include "jiffy/iecstate.s"
+.endif

@@ -387,9 +387,18 @@ Names here are the DolffyDOS names, not assembled symbols, and are therefore not
 |---|---|---|---|---|---|
 | `$0334` | 1 | `JT_TERM` | jiffy receive | operation | Holds flags after read 3 for the terminal/EOI decision. Written and read inside one `acptr` with IRQs disabled. Shared with `JRX/JSEDGE` state only because receive and send never overlap |
 | `$0335-$033B` | 7 | jiffy receive/send state | jiffy IEC | operation | Same window as `$0334`. Free for applications between IEC byte transfers |
+| `$03FC-$03FF` | 4 | `ist_dev`, `ist_flags`, `ist_pend`, `ist_spare` | jiffy IEC state (KERNAL-017) | addressing until UNTALK/UNLISTEN, error, CLALL or reset | Protocol state block, see `docs/IEC_STATE.md`. Application-free in STOCK. Not in the tape buffer and not in the byte-transfer scratch window, so it survives between bytes of one transfer |
 | `$033C-$033E` | 3 | `JS_S1`, `JS_S3`, `JS_S4` | jiffy send | operation | **Overlaps the tape buffer.** Allowed only while no tape channel is open; nothing runs during a serial transfer, but a cassette operation interleaved with an IEC one would corrupt them. Proposal: move them into `$0335-$033B` so tape is not involved |
 | flag byte (proposal: `$033B`) | 1 | `JD_ARMED` (replaces `$9E` bit 7) | jiffy IEC | until next TALK/LISTEN/UNTALK/UNLISTEN | Set by the detection probe, cleared by the next command byte and by UNTALK/UNLISTEN |
 | stack | 1-2 | | `JD_DOPROBE` pushes X; `JT_RX` pushes A | operation | One byte each, both released before return |
+
+### NOTAPE configuration (issue #24)
+
+In the NOTAPE (JiffyDOS) build the TAPE segment is removed and every other KERNAL byte is unchanged
+(`docs/ROM_BUDGET.md` §5). Device 1 fails with `?ILLEGAL DEVICE NUMBER`, so no cassette file is ever open and the
+cassette buffer `$033C-$03FB` is never written by the ROM there. It is application-free, which resolves the
+`$033C-$033E` overlap above for that configuration. `init.s` still sets the `tape1` pointer (`$B2-$B3`) and the
+`$9E` byte is still used by RS232 output. No RAM variable is added; STOCK ownership is unchanged.
 
 ### The `$9E` decision
 
