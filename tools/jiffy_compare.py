@@ -4,7 +4,7 @@
 1. Builds the pinned upstream DolffyDOS plain ROM (acme, references/dolffydos @66fa51d) unless
    --ref-rom is given.
 2. Generates stock_syms.inc from the stock build (tools/gen-stock-syms.py).
-3. Assembles every kernal/jiffy/*.s with ca65 and links the segments at their upstream
+3. Assembles every kernal/jiffy/*.s except NOT_PORTED (new code with no upstream) with ca65 and links the segments at their upstream
    DolffyDOS addresses (generated ld65 config, 8 KiB image based at $E000).
 4. Compares each ported segment byte for byte with the same address range of the upstream ROM.
    Differences are only accepted where tools/jiffy-diffs.txt lists them (stock exits that
@@ -35,6 +35,8 @@ SEGMENTS = [
     ("JIFFY_STUB", 0xFC80),    # stock exits (no upstream counterpart; placed in free space)
 ]
 NO_REFERENCE = {"JIFFY_STUB"}
+# New code in kernal/jiffy that is not part of the port, so upstream has nothing to compare it with
+NOT_PORTED = {"iecstate.s"}
 
 
 def run(cmd, **kw):
@@ -84,7 +86,7 @@ def main():
 
     objs = []
     for name in sorted(os.listdir(args.src)):
-        if name.endswith(".s"):
+        if name.endswith(".s") and name not in NOT_PORTED:
             obj = os.path.join(args.out, name[:-2] + ".o")
             run(["ca65", "-I", args.src, "-I", args.out, "-o", obj, os.path.join(args.src, name)])
             objs.append(obj)
