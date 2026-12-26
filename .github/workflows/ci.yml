@@ -79,6 +79,10 @@ jobs:
         run: make iec-test
         timeout-minutes: 15
         continue-on-error: true
+      - name: NOTAPE (JiffyDOS) configuration tests
+        run: make notape-test
+        timeout-minutes: 15
+        continue-on-error: true
       - name: Gate
         if: always()
         shell: bash
