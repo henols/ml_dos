@@ -448,3 +448,6 @@ The ROM reserves nothing outside the rows above. Application-visible status:
 
 Rule for contributors: every new variable needs a row here with address, size, owner and lifetime before it
 is merged (`docs/CONVENTIONS.md`).
+
+KERNAL-020 (fast receive) adds no RAM: it uses the existing `JT_TERM`, `JV`, `JC`, `JPARK`, `JEDGE`, `JRX` scratch at
+`$0334-$033A` and `JFLAG` (`$9E` bit 7) as listed above. `JD_RELEASE` clears `JFLAG` bit 7 at UNLSN/UNTLK.

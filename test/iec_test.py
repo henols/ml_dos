@@ -81,7 +81,7 @@ def make_disks(work):
             sys.exit(f"c1541 could not make base.{fmt}:\n" + r.stdout)
 
 
-def run_case(work, name, kernal, drive, cycles, video=None, trace=None):
+def run_case(work, name, kernal, drive, cycles, video=None, trace=None, drive_rom=None):
     """Run one LOAD+SAVE case. video: "pal" or "ntsc" (default: VICE's). trace:
     {label: address} of KERNAL routines to count with VICE trace checkpoints;
     the counts are returned in res["hits"]."""
@@ -99,6 +99,8 @@ def run_case(work, name, kernal, drive, cycles, video=None, trace=None):
         with open(mon, "w") as f:
             f.write("".join(f"trace exec {addr:04x}\n" for addr in trace.values()) + "x\n")
         cmd += ["-moncommands", mon]
+    if drive_rom:
+        cmd += ["-dos1541", drive_rom]
     cmd += ["-kernal", kernal, "-drive8type", str(dtype), "-drive8truedrive",
             "-8", img, "-limitcycles", str(cycles), "-keybuf", keys,
             "-exitscreenshot", os.path.join(work, f"{name}.png")]

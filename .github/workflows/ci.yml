@@ -156,6 +156,10 @@ jobs:
           fi
       - id: build
         run: make
+      - id: recv
+        name: JIFFY receive test (JiffyDOS drive case is SKIPPED without the secret)
+        run: make recv-test
+        continue-on-error: true
       - id: dolffydos_baseline
         run: make dolffydos-baseline
         continue-on-error: true

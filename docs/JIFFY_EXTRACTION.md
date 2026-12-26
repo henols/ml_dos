@@ -329,3 +329,10 @@ Reproduce with `tools/check-jiffy-manifest.sh` (needs `acme`, git, network once 
 | `tools/check-jiffy-manifest.sh` | exits 0: `jiffy manifest OK: 59 symbols match 66fa51d plain build` |
 | Mutated copy of this file (one address changed) | exit 1, `MISSING/MISMATCH: JS_TX expected at $F42B` |
 | `make` and `sha256sum -c baseline/stock.sha256` | `basic.bin: OK`, `kernal.bin: OK` |
+| `make jiffy-config jiffy-port` after KERNAL-020 | 8,192 bytes; port equals upstream except the allowed `JDISP` jmp, `JR_ONE` `jsr JR_WAIT` operands (`tools/jiffy-diffs.txt`) |
+| `python3 test/test_jiffy_recv.py` (host model) | 256 values x 4 VIC banks, EOI, timeout, flag release pass |
+| `make recv-test` | stock 1541 PASS; JiffyDOS drive case SKIPPED without `JIFFY_DRIVE_ROM` |
+
+KERNAL-020 added two things not in upstream: `JR_WAIT` (bounded first-edge wait, about 0.7 s, ending in stock `csberr` with
+STATUS bit 1) and `JD_RELEASE` (clears JFLAG bit 7 at UNLSN/UNTLK before `scatn`). The §5.1 read-offset discrepancy is still
+open; it needs a real drive.

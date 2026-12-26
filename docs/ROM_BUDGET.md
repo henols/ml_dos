@@ -107,6 +107,15 @@ The issue lists RS232 514 + RS232NMI 256 bytes as a potential saving. **Not conf
 
 Do not count these bytes until a separate change is approved.
 
+### Fast receive linked (KERNAL-020)
+
+In the NOTAPE JIFFY config the receive code uses part of the JIFFYROM area: `JIFFY_JDBANK` $F92F (35 bytes),
+`JIFFY_RECV` $F952 (117 bytes plus the bounded wait and `JD_RELEASE`) and `JIFFY_STUB` $F9C7 (52 bytes), about
+200 bytes of the 607. They sit at fixed addresses so the timed `JT_RX` window stays in one page. The rest
+(about 400 bytes) remains for send, load and detect. STOCK bytes are unchanged; the only edits to stock
+addresses in the JIFFY build are the 3-byte `jmp JDISP` at $EE18 and the 3-byte `jmp JD_RELEASE` in `dlabye` at $EE03
+(`make jiffy-config` only; `test/test_notape.py` exempts exactly these).
+
 ## 6. Assumptions
 
 KERNAL-013 (a dependency of this card) left no output in the repository; this work does not depend on it.

@@ -91,6 +91,11 @@ iec-test:
 	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
 	python3 test/iec_test.py --kernal $(KERNAL)
 
+# KERNAL-020: JIFFY kernal receive path in VICE (stock 1541; JiffyDOS drive if JIFFY_DRIVE_ROM is set,
+# else SKIPPED). See test/jiffy_recv_test.py.
+recv-test: jiffy-config
+	python3 test/jiffy_recv_test.py --kernal build/jiffy/kernal.bin
+
 harness-test:
 	python3 test/test_harness.py -v
 	python3 test/test_jiffy_compare.py -v
@@ -148,6 +153,6 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
