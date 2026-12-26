@@ -391,6 +391,14 @@ Names here are the DolffyDOS names, not assembled symbols, and are therefore not
 | flag byte (proposal: `$033B`) | 1 | `JD_ARMED` (replaces `$9E` bit 7) | jiffy IEC | until next TALK/LISTEN/UNTALK/UNLISTEN | Set by the detection probe, cleared by the next command byte and by UNTALK/UNLISTEN |
 | stack | 1-2 | | `JD_DOPROBE` pushes X; `JT_RX` pushes A | operation | One byte each, both released before return |
 
+### NOTAPE configuration (issue #24)
+
+In the NOTAPE (JiffyDOS) build the TAPE segment is removed (see `docs/ROM_BUDGET.md` §5). Cassette
+operations fail with `?ILLEGAL DEVICE NUMBER`, so the cassette buffer `$033C-$03FB` is never used by the ROM
+there and is application-free. This resolves the `$033C-$033E` overlap above for that configuration. `$9E`
+(`t1`) is still used by RS232 output. `tape1` (`$B2-$B3`) is still initialized in `init.s` but unused.
+No new RAM variable is added; STOCK ownership is unchanged.
+
 ### The `$9E` decision
 
 DolffyDOS keeps the "jiffy-armed" flag in bit 7 of `$9E`. In this ROM `$9E` is `t1`/`ptr1`, the tape pass-1

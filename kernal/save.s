@@ -75,6 +75,9 @@ cunlsn	jsr unlsn       ;entry for openi
 clsei2	clc
 	rts
 
+.ifdef NOTAPE
+sv100	jmp error9      ;no cassette in this configuration
+.else
 sv100	lsr a
 	bcs sv102       ;if c-set then it's cassette
 ;
@@ -104,6 +107,7 @@ sv106	txa
 	.byt $24        ;skip 1 byte
 ;
 sv110	clc
+.endif
 sv115	rts
 
 ;subroutine to output:

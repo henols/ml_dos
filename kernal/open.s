@@ -56,6 +56,9 @@ op150	cmp #2
 ;
 	jmp opn232
 ;
+.ifdef NOTAPE
+op152	jmp error9      ;no cassette in this configuration
+.else
 op152	jsr zzz         ;see if tape buffer
 	bcs op155       ;yes
 ;
@@ -109,6 +112,7 @@ op171	lda #bufsz-1    ;assume force read
 	tya
 ;
 op172	sta bufpt       ;point to data
+.endif
 op175	clc             ;flag good open
 op180	rts             ;exit in peace
 

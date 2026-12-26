@@ -70,25 +70,36 @@ non-Jiffy code), and the labelled total is 2352 bytes. The exact figure for the 
 - The unreferenced-label list is heuristic: jump-table targets, vector targets and table entries look
   unreferenced. Treat it as a starting point for review only.
 
-## 5. Tape and RS232 removal: evaluation only
+## 5. NOTAPE configuration (issue #24) and RS232 removal
 
-The issue lists 2,232 bytes (TAPE 1462 + RS232 514 + RS232NMI 256) as a potential saving. **That is not a
-confirmed budget and this change removes nothing.** Before any removal, a separate approved change must
-resolve the shared dependencies:
+### NOTAPE: TAPE segment removed in the JiffyDOS configuration only
 
-- Tape: `channelio.s` (`jtg10`, `jtp10`, `casout`), `open.s`, `load.s`, `save.s` use the tape buffer
-  pointer `tape1` (`$B2`, set in `init.s`); the IRQ and tape handlers share the `cinv` vector and the cassette buffer; `rs232nmi.s` jumps
-  through `nminv` and notes that NMI use could disturb cassettes. Enumerate the exact callers before any removal.
+`make jiffy-config` builds with `ca65 -D NOTAPE` and `rom-jiffy.cfg` into `build/jiffy/`. The STOCK build
+(`make`, `rom.cfg`, no `NOTAPE`) is unchanged and stays binary-identical to 901227-03.
+
+| Item | Bytes |
+|---|---|
+| TAPE segment, STOCK (`$F72C-$FCE1`) | 1462 |
+| Kept in TAPE (`kernal/extensions/notape.s`: `rd300`, `cmpste`, `incsal`/`incr`, used by IEC SAVE/LOAD) | 26 (`$F72C-$F745`) |
+| Freed, exposed as `JIFFYROM` (`$F746-$FCE1`, filled `$AA`) | 1436 |
+
+The ROM stays 8,192 bytes. No JiffyDOS code is added here; the 1436 bytes are reserved for it (the JiffyDOS
+budget is 512 bytes, see section 3). The INIT segment and the jump table keep their addresses; protected entry
+points of this build are in `baseline/entry-points-jiffy.txt`.
+
+Behavior in NOTAPE: device 1 (cassette) fails with `?ILLEGAL DEVICE NUMBER` from OPEN, LOAD, SAVE and VERIFY, and
+`jtget`/`casout` return cleanly without jumping into removed code. IEC and RS232 (device 2) are unchanged.
+Checks: `make notape-test` (static layout/budget tests and a VICE behavior test, skipped if VICE is missing).
+
+### RS232 removal: evaluation only
+
+The issue lists RS232 514 + RS232NMI 256 bytes as a potential saving. **Not confirmed and not done here.**
+
 - RS232: `channelio.s` device 2 branches (`gn232`, `bo50`), `open.s` (`opn232`, `ridbe` at `$029B`), `close.s`
-  (`cln232`), `openchannel.s` (device 2 checks), `init.s` (RS232 status clear) and the RAM variables
-  `$0293-$029D`, `$02A1`.
-- RS232NMI (`$FE43`, label `nmi`) is the NMI entry point that the hardware vector at `$FFFA` points at; that
-  vector must stay valid. Cassette and RS232 would also change BASIC's behavior for `OPEN 1`/`OPEN 2` and STOCK
-  compatibility.
-- Bytes freed are not contiguous with a Jiffy region; moving segments changes the stock layout and
-  every address in `JIFFY_EXTRACTION.md`.
+  (`cln232`), `openchannel.s`, `init.s` and the RAM variables `$0293-$029D`, `$02A1`.
+- RS232NMI (`$FE43`, label `nmi`) is the target of the hardware NMI vector at `$FFFA`; it must stay valid.
 
-Recommendation: do not count these 2,232 bytes until such a change is approved and shown to be correct.
+Do not count these bytes until a separate change is approved.
 
 ## 6. Assumptions
 

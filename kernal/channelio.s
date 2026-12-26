@@ -91,6 +91,11 @@ jtg37	ldx xsav        ;return
 ;get a character from appropriate
 ;cassette buffer
 ;
+.ifdef NOTAPE
+jtget	sec             ;no cassette in this configuration: error return
+	lda #0
+	rts
+.else
 jtget	jsr jtp20       ;buffer pointer wrap?
 	bne jtg10       ;no...
 	jsr rblk        ;yes...read next block
@@ -102,6 +107,7 @@ jtget	jsr jtp20       ;buffer pointer wrap?
 jtg10	lda (tape1),y    ;get char from buf
 	clc             ;good return
 	rts 
+.endif
 
 ;input from serial bus
 ;
@@ -167,6 +173,9 @@ casout	sta t1          ;pass data in t1
 	pha
 	bcc bo50        ;c-clr means dflto=2 (rs232)
 ;
+.ifdef NOTAPE
+	bcs rstor       ;no cassette in this configuration: error return
+.else
 	jsr jtp20       ;check buffer pointer
 	bne jtp10       ;has not reached end
 	jsr wblk        ;write full buffer
@@ -185,6 +194,7 @@ casout	sta t1          ;pass data in t1
 ;
 jtp10	lda t1
 	sta (tape1),y    ;data to buffer
+.endif
 ;
 ;restore .x and .y
 ;
