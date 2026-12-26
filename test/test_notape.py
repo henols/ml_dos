@@ -22,6 +22,8 @@ HAVE_LD65 = shutil.which("ca65") and shutil.which("ld65")
 ROM_START = 0xE000
 TAPE_START, TAPE_END = 0xF72C, 0xFCE1
 JIFFY_START, JIFFY_END = 0xF92F, 0xFB8D
+# KERNAL-018 splices in serial4.0.s: JD_CAP operand, JD_LOOPCHK jmp+nop, JD_RELEASE operand
+DETECT_SPLICES = [(0xED60, 0xED61), (0xED8E, 0xED91), (0xEE04, 0xEE05)]
 STUBS = ["tapeh", "zzz", "cste1", "cste2", "faf", "fah", "trd", "twrt", "rblk", "wblk", "jtp20",
          "read", "wrtn", "wrtz", "rd300", "cmpste", "incsal", "incr"]
 KEPT = [("rd300", 9), ("cmpste", 10), ("incsal", 7)]
@@ -92,7 +94,8 @@ class NoTape(unittest.TestCase):
         a, b = open(stock, "rb").read(), open(built, "rb").read()
         self.assertEqual(len(b), 8192)
         outside = [hex(ROM_START + i) for i in range(8192)
-                   if a[i] != b[i] and not TAPE_START <= ROM_START + i <= TAPE_END]
+                   if a[i] != b[i] and not TAPE_START <= ROM_START + i <= TAPE_END
+                   and not any(lo <= ROM_START + i <= hi for lo, hi in DETECT_SPLICES)]
         self.assertEqual(outside, [], "checksum byte and all code outside the tape area must match STOCK")
 
     def test_freed_area_is_fill(self):
@@ -129,7 +132,7 @@ class NoTape(unittest.TestCase):
         a = open(os.path.join(ROOT, "rom.cfg")).read().splitlines()
         b = open(os.path.join(ROOT, "rom-jiffy.cfg")).read().splitlines()
         keep = lambda ls: [l.strip() for l in ls if l.strip() and not l.strip().startswith("#")
-                           and not l.strip().startswith(("TAPE", "TS_", "JIFFYROM:"))]
+                           and not l.strip().startswith(("TAPE", "TS_", "JIFFYROM:", "JIFFY_DETECT:", "JIFFY_STUB:"))]
         self.assertEqual(keep(a), keep(b))
 
 
