@@ -27,3 +27,7 @@ Each test is killed after `TEST_TIMEOUT` seconds (default 60). Without `DISPLAY`
 Configuration: copy `.env.example` to `.env`.
 
 Not imported: DolphinDOS/JiffyDOS-drive modes, `hyper_layout.py` and the Ultimate tests (not applicable here).
+
+Tool tests: `test_layout.py` (`tools/check-layout.py`, needs a built ROM), `test_ci_report.py`
+(`tools/ci-report.py`) and `test_ci_guard.py` (`tools/ci-guard.sh`) run with plain `python3 test/<file>`;
+`make harness-test` runs all of them.
