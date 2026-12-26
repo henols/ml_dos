@@ -8,7 +8,8 @@
 | Import method | merge commit with `--allow-unrelated-histories`; upstream history is preserved |
 | Expected output | `basic.bin` == 901226-01, `kernal.bin` == 901227-03 |
 
-`basic/*.s`, `kernal/*.s`, `checksum.py`, `rom.cfg` and `Makefile` were imported unchanged.
+`basic/*.s`, `kernal/*.s`, `checksum.py`, `rom.cfg` and `Makefile` were imported unchanged. KERNAL-014 then added the `-m rom.map` option and
+`rom-budget` targets to `Makefile` and zero-size `JIFFYROM`/`EXTROM` areas to `rom.cfg`; see [ROM_BUDGET.md](ROM_BUDGET.md).
 Verify with: `git diff 5af165d HEAD -- basic kernal checksum.py rom.cfg Makefile` (must be empty
 until a later issue changes them deliberately).
 
