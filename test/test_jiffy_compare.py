@@ -52,6 +52,7 @@ class JiffyCompare(unittest.TestCase):
     # serial4.0.s is excluded: KERNAL-018 splices it under .ifdef JIFFY_DETECT; the STOCK sha256
     # baseline (make baseline) proves the STOCK image is unchanged.
     def test_stock_rom_untouched_by_port(self):
+        # serial4.0.s carries the guarded ACPTR splice (KERNAL-020); stock.sha256 covers its STOCK bytes.
         out = subprocess.run(["git", "diff", "--stat", "HEAD", "--", "basic", "kernal/kernal.s",
                               "kernal/load.s"],
                              cwd=ROOT, capture_output=True, text=True).stdout

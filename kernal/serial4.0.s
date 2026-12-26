@@ -206,7 +206,14 @@ acptr
 	sei             ;no irq allowed
 	lda #$00        ;set eoi/error flag
 	sta count
+.ifdef JIFFY_ACPTR
+	; KERNAL-020 (JIFFY/NOTAPE only): JiffyDOS fast receive. JDISP runs the fast byte when
+	; JFLAG bit 7 is set, else JD_ACPSTOCK does the jsr clkhi this jmp replaced and rejoins at acp00a.
+	.import JDISP
+	jmp JDISP
+.else
 	jsr clkhi       ;make sure clock line is released
+.endif
 acp00a	jsr debpia      ;wait for clock high
 	bpl acp00a
 ;

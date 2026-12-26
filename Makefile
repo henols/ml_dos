@@ -31,11 +31,12 @@ config-test:
 # the STOCK files in the repository root are never touched.
 jiffy-config: all
 	mkdir -p build/jiffy
-	ca65 -g -D NOTAPE basic/basic.s -o build/jiffy/basic.o
-	ca65 -g -D NOTAPE -D JIFFY_DETECT kernal/kernal.s -o build/jiffy/kernal.o
 	python3 tools/gen-stock-syms.py rom.txt kernal.bin build/jiffy/stock_syms.inc
+	ca65 -g -D NOTAPE basic/basic.s -o build/jiffy/basic.o
+	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR kernal/kernal.s -o build/jiffy/kernal.o
 	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_detect.s -o build/jiffy/jiffy_detect.o
-	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o
+	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_recv.s -o build/jiffy/jiffy_recv.o
+	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o
 	cd build/jiffy && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
 		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
