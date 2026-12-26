@@ -94,11 +94,16 @@ harness-test:
 	python3 test/test_ci_guard.py -v
 	python3 test/test_build_config.py -v
 	python3 test/test_iec_state.py
+	python3 test/test_jiffy_contract.py
 
 # KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
 # ACME build of the pinned DolffyDOS (see docs/JIFFY_PROVENANCE.md). Not part of the ROM image.
 jiffy-port: all
 	python3 tools/jiffy_compare.py
+
+# KERNAL-019: measure the transfer windows in VICE on PAL and NTSC (needs x64sc).
+jiffy-vice-test: all
+	python3 test/test_jiffy_vice.py -v
 
 # KERNAL-019: static cycle budgets and page-placement rules for the transfer cores.
 jiffy-timing: all
@@ -136,6 +141,6 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: config configs config-test jiffy-port jiffy-timing jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
