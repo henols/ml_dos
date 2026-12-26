@@ -42,13 +42,20 @@ check ld65
 check acme
 check make
 check python3
-python3 -c 'import venv, ensurepip' 2>/dev/null || { echo "MISSING  python3 venv/ensurepip" | tee -a "$out"; missing=1; }
+python3 -c 'import venv, ensurepip' 2>/dev/null || echo "optional: python3 venv/ensurepip not available" | tee -a "$out"
 package crc32 libarchive-zip-perl
 check x64sc x64sc --version
-package c1541 vice
-package Xvfb xvfb
-package xxd xxd
-package hexdump bsdextrautils
+# c1541 has no version flag; it ships with VICE, so report the VICE version.
+check c1541 sh -c 'echo "VICE $(x64sc --version 2>&1 | head -n 1)"'
+# A hex dumper is needed; xxd or od is enough.
+if command -v xxd >/dev/null 2>&1; then
+	check xxd xxd -v
+elif command -v od >/dev/null 2>&1; then
+	check od
+else
+	echo "MISSING  xxd or od" | tee -a "$out"
+	missing=1
+fi
 package nc netcat-openbsd
 
 exit $missing

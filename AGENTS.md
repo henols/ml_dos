@@ -11,4 +11,7 @@ Known constraints until then:
 4. Put new code in `kernal/jiffy/` or `kernal/extensions/`.
 5. `references/` is read-only. Check licenses before reusing code (see `NOTICE`).
 
+6. CI must never upload proprietary ROMs (JiffyDOS, VICE ROMs) or ROM images: artifacts come only from `make ci-guard`.
+7. A missing optional JiffyDOS ROM is reported SKIPPED, never PASS; release validation requires the JiffyDOS tests.
+
 Build: `make`. Conventions: `docs/CONVENTIONS.md`.

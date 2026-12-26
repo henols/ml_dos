@@ -1,0 +1,45 @@
+# Stock 901227-03 KERNAL fixed entry points ($FF81-$FFF3) and hardware vectors.
+# Format: <address> <3 instruction bytes in hex>; vectors: <address> <2 bytes little-endian hex>.
+# Generated from the stock build (see baseline/stock.sha256); checked by tools/check-layout.py.
+FF81 4c5bff
+FF84 4ca3fd
+FF87 4c50fd
+FF8A 4c15fd
+FF8D 4c1afd
+FF90 4c18fe
+FF93 4cb9ed
+FF96 4cc7ed
+FF99 4c25fe
+FF9C 4c34fe
+FF9F 4c87ea
+FFA2 4c21fe
+FFA5 4c13ee
+FFA8 4cdded
+FFAB 4cefed
+FFAE 4cfeed
+FFB1 4c0ced
+FFB4 4c09ed
+FFB7 4c07fe
+FFBA 4c00fe
+FFBD 4cf9fd
+FFC0 6c1a03
+FFC3 6c1c03
+FFC6 6c1e03
+FFC9 6c2003
+FFCC 6c2203
+FFCF 6c2403
+FFD2 6c2603
+FFD5 4c9ef4
+FFD8 4cddf5
+FFDB 4ce4f6
+FFDE 4cddf6
+FFE1 6c2803
+FFE4 6c2a03
+FFE7 6c2c03
+FFEA 4c9bf6
+FFED 4c05e5
+FFF0 4c0ae5
+FFF3 4c00e5
+FFFA 43fe
+FFFC e2fc
+FFFE 48ff

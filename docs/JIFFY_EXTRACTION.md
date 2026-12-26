@@ -168,6 +168,8 @@ address maps to a stock label. There are no unidentified Dolphin dependencies. S
 
 ## 4. Zero page, RAM and hardware use
 
+Ownership and lifetime of every location: [MEMORY_MAP.md](MEMORY_MAP.md).
+
 | Resource | Use by JiffyDOS code | Stock use in this ROM | Conflict? |
 |---|---|---|---|
 | `$9E` | Jiffy-armed flag, bit 7 | `t1`: tape error pass 1 and the byte passed to `casout`/RS232 output | Only when IEC and tape or RS232 interleave. The flag is re-evaluated at each TALK, LISTEN, UNTALK and UNLISTEN, so stale bits are harmless for IEC. A port must not read it elsewhere |
