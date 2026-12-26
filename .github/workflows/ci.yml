@@ -53,6 +53,8 @@ jobs:
         run: make
       - id: layout
         run: make layout-check LAYOUT_ARGS=--stock
+      - name: Build all configurations (STOCK/JIFFY/MEATLOAF/DEBUG)
+        run: make configs
       - id: unit
         run: make harness-test
         continue-on-error: true

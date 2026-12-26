@@ -12,6 +12,19 @@ all:
 
 clean:
 	rm -f basic/basic.o kernal/kernal.o basic.bin kernal.bin rom.bin
+	rm -rf $(addprefix build/,$(CONFIGS))
+
+# Build configurations (KERNAL-015): output in build/<CONFIG>/. See docs/BUILD_CONFIGS.md.
+CONFIGS := STOCK JIFFY MEATLOAF DEBUG
+CONFIG ?= STOCK
+config:
+	python3 tools/build_config.py $(CONFIG)
+
+configs:
+	@for c in $(CONFIGS); do python3 tools/build_config.py $$c --quiet || exit 1; done
+
+config-test:
+	python3 test/test_build_config.py -v
 
 # ROM space budget: occupancy report plus overflow, gap and entry point checks (KERNAL-014).
 # See docs/ROM_BUDGET.md. ROM_BUDGET_ARGS=--analyze adds unused/duplicate findings.
@@ -56,6 +69,7 @@ harness-test:
 	python3 test/test_layout.py -v
 	python3 test/test_ci_report.py -v
 	python3 test/test_ci_guard.py -v
+	python3 test/test_build_config.py -v
 
 # Static ROM layout checks (no emulator). LAYOUT_ARGS=--stock also requires the stock
 # hashes, jump table and vectors.
@@ -89,6 +103,6 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: config configs config-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
