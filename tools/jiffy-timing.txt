@@ -1,0 +1,28 @@
+# Cycle budgets for the JiffyDOS transfer cores, checked by tools/jiffy_timing.py (make jiffy-timing).
+# Cycles are 6510 cycles (identical on PAL and NTSC); see docs/JIFFY_TIMING.md for the model.
+# window NAME START END CYCLES [T/N decisions for conditional branches on the path]
+
+# Receive (JT_RX): sync edge write -> four reads -> terminal sample -> ACK write.
+window rx_edge_read0   JT_MK_T0   JT_MK_RD0  16
+window rx_read0_read1  JT_MK_RD0  JT_MK_RD1  10
+window rx_read1_read2  JT_MK_RD1  JT_MK_RD2  10
+window rx_read2_read3  JT_MK_RD2  JT_MK_RD3  12
+window rx_read3_term   JT_MK_RD3  JT_MK_TERM 11
+window rx_term_ack     JT_MK_TERM JT_MK_ACK   4
+window rx_edge_ack     JT_MK_T0   JT_MK_ACK  63
+
+# Send (JS_TX): sync edge -> four slot writes -> [EOI marker] -> re-park.
+window tx_edge_slot1   JS_MK_T0   JS_MK_SL1  11
+window tx_slot1_slot2  JS_MK_SL1  JS_MK_SL2  12
+window tx_slot2_slot3  JS_MK_SL2  JS_MK_SL3  12
+window tx_slot3_slot4  JS_MK_SL3  JS_MK_SL4  12
+window tx_edge_slot4   JS_MK_T0   JS_MK_SL4  47
+window tx_slot4_repark JS_MK_SL4  JS_MK_RP   14 T
+window tx_slot4_eoi    JS_MK_SL4  JS_MK_EOI  13 N
+window tx_eoi_repark   JS_MK_EOI  JS_MK_RP   18
+
+# Placement: spin loops and slot tables must not straddle a page.
+samepage rx_guard_loop JT_RG JT_RG_END
+samepage tx_guard_loop JS_RG JS_RG_END
+table    tx_table3     JS_T3 16
+table    tx_table4     JS_T4 16

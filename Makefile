@@ -100,6 +100,10 @@ harness-test:
 jiffy-port: all
 	python3 tools/jiffy_compare.py
 
+# KERNAL-019: static cycle budgets and page-placement rules for the transfer cores.
+jiffy-timing: all
+	python3 tools/jiffy_timing.py
+
 # Static ROM layout checks (no emulator). LAYOUT_ARGS=--stock also requires the stock
 # hashes, jump table and vectors.
 LAYOUT_ARGS ?=
@@ -132,6 +136,6 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: config configs config-test jiffy-port jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: config configs config-test jiffy-port jiffy-timing jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt

@@ -9,6 +9,7 @@
         .include "stock_syms.inc"
 
         .export JS_PREP, JS_TX, JS_BANKSET, JS_GATE, JS_STOCK, JS_SLOW, JS_T3, JS_T4
+        .export JS_MK_T0, JS_MK_SL1, JS_MK_SL2, JS_MK_SL3, JS_MK_SL4, JS_MK_EOI, JS_MK_RP, JS_RG, JS_RG_END   ; timing markers (tools/jiffy_timing.py)
 
 ; -----------------------------------------------------------------------------
 ; JS_PREP
@@ -75,35 +76,43 @@ JS_RG:
         and #$07
         cmp #$07
         bcs JS_RG
+JS_RG_END:
         lda JSEDGE
+JS_MK_T0:
         sta D2PRA            ; SYNC EDGE: release CLK (drive edge-locks)  [T0] (bank preserved;
         bit R2D2             ; 3-cycle pad: keeps slot1 at the measured cadence
         lda JS_S1
+JS_MK_SL1:
         sta D2PRA            ; slot1 (~+11): CLK=bit4, DATA=bit5, bank preserved
         .repeat JS_P2
         nop
         .endrepeat
         lda JS_S2
+JS_MK_SL2:
         sta D2PRA            ; slot2 (~+23): precomputed (no lsr drift), bank preserved
         .repeat JS_P3
         nop
         .endrepeat
         lda JS_S3
+JS_MK_SL3:
         sta D2PRA            ; slot3 (~+35): CLK=bit3, DATA=bit1, bank preserved
         .repeat JS_P4
         nop
         .endrepeat
         lda JS_S4
+JS_MK_SL4:
         sta D2PRA            ; slot4 (~+48): CLK=bit2, DATA=bit0, bank preserved
         bit R2D2             ; EOI flag (bit7): last byte of this transmission?
         bpl JS_RP            ; not EOI -> straight to re-park
         lda JSEDGE
+JS_MK_EOI:
         sta D2PRA            ; EOI marker (~+60): release both lines so the drive
         .repeat JS_PE
         nop                  ; finalizes the filename/file (else it waits for more bytes)
         .endrepeat
 JS_RP:
         lda JSPARK
+JS_MK_RP:
         sta D2PRA            ; re-park: CLK-out asserted (drive re-arms for next byte), bank preserved
         rts
 

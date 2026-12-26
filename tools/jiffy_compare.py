@@ -67,6 +67,33 @@ def load_allowed():
     return allowed
 
 
+def build_port(src, out):
+    """Assemble kernal/jiffy at the upstream addresses. Returns (port bytes, map file); also writes
+    out/port.lbl (ld65 -Ln) so tools can resolve exported labels."""
+    syms = os.path.join(out, "stock_syms.inc")
+    run([sys.executable, os.path.join(ROOT, "tools", "gen-stock-syms.py"),
+         os.path.join(ROOT, "rom.txt"), os.path.join(ROOT, "kernal.bin"), syms])
+
+    objs = []
+    for name in sorted(os.listdir(src)):
+        if name.endswith(".s") and name not in NOT_PORTED:
+            obj = os.path.join(out, name[:-2] + ".o")
+            run(["ca65", "-I", src, "-I", out, "-o", obj, os.path.join(src, name)])
+            objs.append(obj)
+
+    cfg = os.path.join(out, "port.cfg")
+    with open(cfg, "w") as f:
+        f.write("MEMORY { ROM: start=$E000, size=$2000, file=\"%s\", fill=yes, fillval=$00; }\n"
+                % os.path.join(out, "port.bin"))
+        f.write("SEGMENTS {\n")
+        for seg, addr in SEGMENTS:
+            f.write(f"    {seg}: load=ROM, type=ro, start=${addr:04X};\n")
+        f.write("}\n")
+    mapf = os.path.join(out, "port.map")
+    run(["ld65", "-C", cfg, "-Ln", os.path.join(out, "port.lbl"), "-m", mapf, "-o", os.path.join(out, "port.bin")] + objs)
+    return open(os.path.join(out, "port.bin"), "rb").read(), mapf
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=os.path.join(ROOT, "kernal", "jiffy"))
@@ -80,28 +107,7 @@ def main():
     if len(ref) != 0x2000:
         sys.exit(f"reference ROM is {len(ref)} bytes, expected 8192")
 
-    syms = os.path.join(args.out, "stock_syms.inc")
-    run([sys.executable, os.path.join(ROOT, "tools", "gen-stock-syms.py"),
-         os.path.join(ROOT, "rom.txt"), os.path.join(ROOT, "kernal.bin"), syms])
-
-    objs = []
-    for name in sorted(os.listdir(args.src)):
-        if name.endswith(".s") and name not in NOT_PORTED:
-            obj = os.path.join(args.out, name[:-2] + ".o")
-            run(["ca65", "-I", args.src, "-I", args.out, "-o", obj, os.path.join(args.src, name)])
-            objs.append(obj)
-
-    cfg = os.path.join(args.out, "port.cfg")
-    with open(cfg, "w") as f:
-        f.write("MEMORY { ROM: start=$E000, size=$2000, file=\"%s\", fill=yes, fillval=$00; }\n"
-                % os.path.join(args.out, "port.bin"))
-        f.write("SEGMENTS {\n")
-        for seg, addr in SEGMENTS:
-            f.write(f"    {seg}: load=ROM, type=ro, start=${addr:04X};\n")
-        f.write("}\n")
-    mapf = os.path.join(args.out, "port.map")
-    run(["ld65", "-C", cfg, "-m", mapf, "-o", os.path.join(args.out, "port.bin")] + objs)
-    port = open(os.path.join(args.out, "port.bin"), "rb").read()
+    port, mapf = build_port(args.src, args.out)
 
     sizes = {}
     for m in re.finditer(r"^(JIFFY_\w+)\s+([0-9A-F]{6})\s+([0-9A-F]{6})\s+([0-9A-F]{6})", open(mapf).read(), re.M):
