@@ -16,7 +16,7 @@ clean:
 
 # NOTAPE configuration (issue #24): KERNAL without the cassette code. Output in build/jiffy/ only;
 # the STOCK files in the repository root are never touched.
-jiffy-config:
+jiffy-config: all
 	mkdir -p build/jiffy
 	ca65 -g -D NOTAPE basic/basic.s -o build/jiffy/basic.o
 	ca65 -g -D NOTAPE kernal/kernal.s -o build/jiffy/kernal.o
@@ -26,7 +26,7 @@ jiffy-config:
 	else \
 		python3 ../../checksum.py --new basic.bin 0xa0 0x1f52; \
 	fi
-	cd build/jiffy && python3 ../../checksum.py --new kernal.bin 0xe0 0x4ac
+	python3 tools/notape-balance.py build/jiffy/kernal.bin kernal.bin
 	test `wc -c < build/jiffy/kernal.bin` -eq 8192
 
 # ROM space budget: occupancy report plus overflow, gap and entry point checks (KERNAL-014).
@@ -42,7 +42,7 @@ budget-test:
 notape-test: all jiffy-config
 	python3 test/test_notape.py -v
 	python3 test/test_notape_vice.py -v
-	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/jiffy/rom.map --bin build/jiffy/kernal.bin --labels build/jiffy/rom.lbl --entry-points baseline/entry-points-jiffy.txt --check
+	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/jiffy/rom.map --bin build/jiffy/kernal.bin --labels build/jiffy/rom.lbl --check
 	python3 tools/check-layout.py --kernal build/jiffy/kernal.bin --basic build/jiffy/basic.bin --cfg rom-jiffy.cfg
 
 tools-check:

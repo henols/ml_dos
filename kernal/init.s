@@ -121,11 +121,7 @@ size	tya             ;set top of memory
 	sta hibase      ;set base of screen
 	rts
 
-.ifdef NOTAPE
-	.res 8,$aa       ;keeps the stock INIT layout; the cassette irq table is not used
-.else
 bsit	.word wrtz,wrtn,key,read ;table of indirects for cassette irq's
-.endif
 
 ; ioinit - initilize io devices
 ;

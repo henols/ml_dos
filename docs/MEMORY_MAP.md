@@ -393,11 +393,11 @@ Names here are the DolffyDOS names, not assembled symbols, and are therefore not
 
 ### NOTAPE configuration (issue #24)
 
-In the NOTAPE (JiffyDOS) build the TAPE segment is removed (see `docs/ROM_BUDGET.md` §5). Cassette
-operations fail with `?ILLEGAL DEVICE NUMBER`, so the cassette buffer `$033C-$03FB` is never used by the ROM
-there and is application-free. This resolves the `$033C-$033E` overlap above for that configuration. `$9E`
-(`t1`) is still used by RS232 output. `tape1` (`$B2-$B3`) is still initialized in `init.s` but unused.
-No new RAM variable is added; STOCK ownership is unchanged.
+In the NOTAPE (JiffyDOS) build the TAPE segment is removed and every other KERNAL byte is unchanged
+(`docs/ROM_BUDGET.md` §5). Device 1 fails with `?ILLEGAL DEVICE NUMBER`, so no cassette file is ever open and the
+cassette buffer `$033C-$03FB` is never written by the ROM there. It is application-free, which resolves the
+`$033C-$033E` overlap above for that configuration. `init.s` still sets the `tape1` pointer (`$B2-$B3`) and the
+`$9E` byte is still used by RS232 output. No RAM variable is added; STOCK ownership is unchanged.
 
 ### The `$9E` decision
 

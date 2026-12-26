@@ -107,9 +107,6 @@ ld90	jmp error4      ;file not found
 ;
 ;load from tape
 ;
-.ifdef NOTAPE
-ld100	jmp error9      ;no cassette in this configuration
-.else
 ld100	lsr a
 	bcs ld102       ;if c-set then it's cassette
 ;
@@ -182,7 +179,6 @@ ld179	ldy #3          ;tapea - tapesta
 	jsr trd         ;do tape block load
 	.byt $24        ;carry from trd
 ;
-.endif
 ld180	clc             ;good exit
 ;
 ; set up end load address

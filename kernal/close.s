@@ -56,9 +56,6 @@ cls020	lda #00         ;deallocate
 ;
 ;close cassette file
 ;
-.ifdef NOTAPE
-jx115	jmp jx150       ;no cassette files can be open in this configuration
-.else
 jx115	lda sa          ;was it a tape read?
 	and #$f
 	beq jx150       ;yes
@@ -80,7 +77,6 @@ jx117	lda sa
 	lda #eot
 	jsr tapeh       ;write end of tape block
 	jmp jx150
-.endif
 ;
 ;close an serial file
 ;

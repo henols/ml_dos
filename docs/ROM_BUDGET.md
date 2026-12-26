@@ -77,19 +77,25 @@ non-Jiffy code), and the labelled total is 2352 bytes. The exact figure for the 
 `make jiffy-config` builds with `ca65 -D NOTAPE` and `rom-jiffy.cfg` into `build/jiffy/`. The STOCK build
 (`make`, `rom.cfg`, no `NOTAPE`) is unchanged and stays binary-identical to 901227-03.
 
+**The NOTAPE ROM is byte-identical to STOCK everywhere except `$F72C-$FCE1`**, including the checksum byte at
+`$E4AC` and the jump table, vectors and INIT segment. No source outside the TAPE files is guarded or edited.
+Code that calls into the tape area keeps working at the STOCK addresses:
+
 | Item | Bytes |
 |---|---|
 | TAPE segment, STOCK (`$F72C-$FCE1`) | 1462 |
-| Kept in TAPE (`kernal/extensions/notape.s`: `rd300`, `cmpste`, `incsal`/`incr`, used by IEC SAVE/LOAD) | 26 (`$F72C-$F745`) |
-| Freed, exposed as `JIFFYROM` (`$F746-$FCE1`, filled `$AA`) | 1436 |
+| `rd300`, `cmpste`/`incsal`/`incr` at their STOCK addresses (verbatim copies, used by IEC SAVE) | 26 |
+| `zzz` (`clc; rts`) and ten `sec; rts` stubs for the other cassette entry points, three `jmp prend` stubs for the cassette irq table, one checksum balance byte | 32 |
+| Free (`$AA`), of which `$F92F-$FB8D` is the contiguous `JIFFYROM` region | 1404 (607) |
 
-The ROM stays 8,192 bytes. No JiffyDOS code is added here; the 1436 bytes are reserved for it (the JiffyDOS
-budget is 512 bytes, see section 3). The INIT segment and the jump table keep their addresses; protected entry
-points of this build are in `baseline/entry-points-jiffy.txt`.
+`kernal/extensions/notape.s` holds the stubs. The balance byte `TS_SUM` (`$F72E`) keeps the ROM checksum at
+the STOCK value (`tools/notape-balance.py`). The ROM stays 8,192 bytes. No JiffyDOS code is added; `JIFFYROM`
+(607 bytes) exceeds the 512-byte JiffyDOS budget (section 3).
 
-Behavior in NOTAPE: device 1 (cassette) fails with `?ILLEGAL DEVICE NUMBER` from OPEN, LOAD, SAVE and VERIFY, and
-`jtget`/`casout` return cleanly without jumping into removed code. IEC and RS232 (device 2) are unchanged.
-Checks: `make notape-test` (static layout/budget tests and a VICE behavior test, skipped if VICE is missing).
+Behavior in NOTAPE: `zzz` reports a deallocated tape buffer, so OPEN, LOAD, SAVE and VERIFY on device 1 end in
+`?ILLEGAL DEVICE NUMBER` through the error path STOCK already has. The other stubs return an error (carry set)
+and cannot be reached afterwards. IEC and RS232 (device 2) are unchanged.
+Checks: `make notape-test` (byte-identity and layout tests, plus a VICE behavior test that is skipped if VICE is missing).
 
 ### RS232 removal: evaluation only
 

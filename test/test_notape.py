@@ -1,10 +1,12 @@
 """Issue #24: static tests for the NOTAPE (JiffyDOS) configuration.
 
-Builds the NOTAPE ROM out of tree (never touches the STOCK files) and checks:
-  * the STOCK build is still binary-identical to 901227-03;
-  * the NOTAPE ROM is 8,192 bytes, the freed area is an empty JIFFYROM region;
-  * the jump table and the vectors do not point into removed code;
-  * the removed cassette routines are gone and the routines kept for IEC are byte-identical.
+Builds the STOCK and NOTAPE ROMs out of tree (never touches the STOCK files) and checks:
+  * the NOTAPE ROM is 8,192 bytes and differs from STOCK only inside the TAPE area $F72C-$FCE1;
+  * the code outside the TAPE area is byte-identical, so every entry point and vector is unchanged;
+  * every label that outside code reaches in the TAPE area is still at its STOCK address, with a
+    stub or a verbatim copy there; the removed cassette code is gone;
+  * the empty JIFFYROM region is $AA fill;
+  * the final build/jiffy ROM (make jiffy-config) differs from kernal.bin only in the TAPE area too.
 Run: python3 test/test_notape.py -v
 """
 import hashlib
@@ -19,9 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HAVE_LD65 = shutil.which("ca65") and shutil.which("ld65")
 ROM_START = 0xE000
 TAPE_START, TAPE_END = 0xF72C, 0xFCE1
-JIFFY_START = 0xF746
-REMOVED = ["tapeh", "zzz", "cste1", "cste2", "faf", "fah", "trd", "twrt", "rblk", "wblk",
-           "jtp20", "newch", "wrtz", "wrtn", "bsiv", "tnof"]
+JIFFY_START, JIFFY_END = 0xF92F, 0xFB8D
+STUBS = ["tapeh", "zzz", "cste1", "cste2", "faf", "fah", "trd", "twrt", "rblk", "wblk", "jtp20",
+         "read", "wrtn", "wrtz", "rd300", "cmpste", "incsal", "incr"]
 KEPT = [("rd300", 9), ("cmpste", 10), ("incsal", 7)]
 
 
@@ -67,8 +69,6 @@ class NoTape(unittest.TestCase):
         shutil.rmtree(cls.tmp_j)
 
     def test_stock_unchanged(self):
-        # the out-of-tree link has no checksum fixup, so it may differ from kernal.bin only in the
-        # checksum byte(s) that checksum.py writes
         built = os.path.join(ROOT, "kernal.bin")
         if not os.path.exists(built):
             self.skipTest("run make all first")
@@ -77,61 +77,59 @@ class NoTape(unittest.TestCase):
         self.assertLessEqual(sum(a != b for a, b in zip(self.stock, repo)), 2)
         self.assertIn(hashlib.sha256(repo).hexdigest(), open(os.path.join(ROOT, "baseline", "stock.sha256")).read())
 
-    def test_size_and_freed_area(self):
+    def test_identical_outside_tape_area(self):
         self.assertEqual(len(self.jiffy), 8192)
-        freed = self.jiffy[JIFFY_START - ROM_START:TAPE_END + 1 - ROM_START]
+        diff = [ROM_START + i for i in range(8192) if self.jiffy[i] != self.stock[i]]
+        outside = [hex(a) for a in diff if not TAPE_START <= a <= TAPE_END]
+        self.assertEqual(outside, [], "NOTAPE differs from STOCK outside $F72C-$FCE1")
+        self.assertTrue(diff, "expected the TAPE area to differ")
+
+    def test_final_build_identical_outside_tape_area(self):
+        stock = os.path.join(ROOT, "kernal.bin")
+        built = os.path.join(ROOT, "build", "jiffy", "kernal.bin")
+        if not (os.path.exists(stock) and os.path.exists(built)):
+            self.skipTest("run make all jiffy-config first")
+        a, b = open(stock, "rb").read(), open(built, "rb").read()
+        self.assertEqual(len(b), 8192)
+        outside = [hex(ROM_START + i) for i in range(8192)
+                   if a[i] != b[i] and not TAPE_START <= ROM_START + i <= TAPE_END]
+        self.assertEqual(outside, [], "checksum byte and all code outside the tape area must match STOCK")
+
+    def test_freed_area_is_fill(self):
+        freed = self.jiffy[JIFFY_START - ROM_START:JIFFY_END + 1 - ROM_START]
         self.assertEqual(set(freed), {0xAA}, "JIFFYROM must be empty (fill $AA)")
-        self.assertEqual(len(freed), TAPE_END + 1 - JIFFY_START)
+        self.assertEqual(len(freed), JIFFY_END + 1 - JIFFY_START)
+        self.assertEqual(self.jiffy_lbl["__JIFFYROM_START__"], JIFFY_START)
+        self.assertEqual(self.jiffy_lbl["__JIFFYROM_SIZE__"], JIFFY_END + 1 - JIFFY_START)
+
+    def test_entry_points_at_stock_addresses(self):
+        for name in STUBS:
+            self.assertEqual(self.jiffy_lbl[name], self.stock_lbl[name], name)
 
     def test_removed_labels_gone(self):
-        for name in REMOVED:
+        for name in ["newch", "bsiv", "tnof", "stky", "vprty"]:
             self.assertIn(name, self.stock_lbl, name)
             self.assertNotIn(name, self.jiffy_lbl, name)
 
     def test_kept_routines_identical(self):
         for name, n in KEPT:
-            s0, j0 = self.stock_lbl[name] - ROM_START, self.jiffy_lbl[name] - ROM_START
-            self.assertEqual(self.stock[s0:s0 + n], self.jiffy[j0:j0 + n], name)
-            self.assertTrue(TAPE_START <= self.jiffy_lbl[name] < JIFFY_START)
+            a = self.stock_lbl[name] - ROM_START
+            self.assertEqual(self.stock[a:a + n], self.jiffy[a:a + n], name)
         self.assertEqual(self.jiffy_lbl["incr"], self.jiffy_lbl["incsal"] + 6)
 
-    def test_jump_table_and_vectors_valid(self):
-        data = self.jiffy
-        for op in range(0xFF81, 0xFFF4, 3):
-            self.assertIn(data[op - ROM_START], (0x4C, 0x6C), hex(op))
-            target = data[op + 1 - ROM_START] | data[op + 2 - ROM_START] << 8
-            self.assertTrue(0x0200 <= target and not JIFFY_START <= target <= TAPE_END, hex(op))
-            if data[op - ROM_START] == 0x4C:
-                self.assertGreaterEqual(target, ROM_START, hex(op))
-        vs, ve = self.jiffy_lbl["vectss"], self.jiffy_lbl["vectse"]
-        for a in range(vs, ve, 2):
-            t = data[a - ROM_START] | data[a + 1 - ROM_START] << 8
-            self.assertFalse(JIFFY_START <= t <= TAPE_END, hex(a))
-        for a in (0xFFFA, 0xFFFC, 0xFFFE):
-            t = data[a - ROM_START] | data[a + 1 - ROM_START] << 8
-            self.assertFalse(JIFFY_START <= t <= TAPE_END, hex(a))
-        self.assertEqual(data[0xFFFA - ROM_START] | data[0xFFFB - ROM_START] << 8, self.jiffy_lbl["nmi"])
+    def test_zzz_reports_deallocated(self):
+        a = self.jiffy_lbl["zzz"] - ROM_START
+        self.assertEqual(list(self.jiffy[a:a + 2]), [0x18, 0x60], "zzz must be clc/rts")
 
-    def test_no_absolute_reference_into_freed_area(self):
-        # whole-image scan of JSR/JMP absolute operands in code outside the jump table
-        data = self.jiffy
-        hits = []
-        for i in range(0, 0xFF80 - ROM_START - 2):
-            if data[i] in (0x20, 0x4C):
-                t = data[i + 1] | data[i + 2] << 8
-                if JIFFY_START <= t <= TAPE_END and not JIFFY_START <= ROM_START + i <= TAPE_END:
-                    hits.append(ROM_START + i)
-        # byte patterns inside tables/strings can look like opcodes; the linker already rejects real
-        # references to removed labels, so only report hits that line up with an instruction label
-        lbls = set(self.jiffy_lbl.values())
-        real = [h for h in hits if h in lbls]
-        self.assertEqual(real, [])
+    def test_stubs_are_code_not_fill(self):
+        for name in STUBS:
+            self.assertNotEqual(self.jiffy[self.jiffy_lbl[name] - ROM_START], 0xAA, name)
 
     def test_cfg_in_step(self):
         a = open(os.path.join(ROOT, "rom.cfg")).read().splitlines()
         b = open(os.path.join(ROOT, "rom-jiffy.cfg")).read().splitlines()
         keep = lambda ls: [l.strip() for l in ls if l.strip() and not l.strip().startswith("#")
-                           and not l.strip().startswith(("TAPE:", "JIFFYROM:"))]
+                           and not l.strip().startswith(("TAPE", "TS_", "JIFFYROM:"))]
         self.assertEqual(keep(a), keep(b))
 
 
