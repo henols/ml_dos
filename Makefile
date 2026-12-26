@@ -56,6 +56,7 @@ harness-test:
 	python3 test/test_layout.py -v
 	python3 test/test_ci_report.py -v
 	python3 test/test_ci_guard.py -v
+	python3 test/test_iec_state.py
 
 # Static ROM layout checks (no emulator). LAYOUT_ARGS=--stock also requires the stock
 # hashes, jump table and vectors.

@@ -28,3 +28,6 @@
 .include "patches.s"
 .include "vectors.s"
 
+.ifdef JIFFY_IEC_STATE
+.include "jiffy/iecstate.s"
+.endif
