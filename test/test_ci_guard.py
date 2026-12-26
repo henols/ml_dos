@@ -43,6 +43,15 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertEqual(self.artifacts(), ["baseline/hashes.txt", "tool-versions.txt"])
 
+    def test_config_build_outputs_are_never_uploaded(self):
+        for c in ("STOCK", "JIFFY"):
+            os.makedirs(os.path.join(self.b, c))
+            for n in ("kernal.bin", "basic.bin", "rom.map", "features.txt"):
+                self.write(os.path.join(c, n), b"\x00\xff" * 4096 if n.endswith(".bin") else b"x\n")
+        r = self.guard()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual(self.artifacts(), ["baseline/hashes.txt", "tool-versions.txt"])
+
     def test_manifest_is_redacted(self):
         self.write("dolffydos-baseline/manifest.txt",
                    b"rom x: 8192 bytes sha256 abc\nsupplied JiffyDOS drive ROM: 8192 bytes sha256 deadbeef (local only)\n")
