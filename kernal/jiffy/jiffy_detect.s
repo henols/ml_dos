@@ -47,8 +47,14 @@ JD_LOOPCHK:
         and #$60
         cmp #$40             ; TALK ($40, bit6 set/bit5 clear) -> fast LOAD detect
         beq JD_DOPROBE
-        cmp #$20             ; LISTEN ($20, bit5 set/bit6 clear) -> fast SAVE detect (M2)
+        .ifdef JIFFY_DETECT_LISTEN
+        cmp #$20             ; LISTEN ($20, bit5 set/bit6 clear) -> fast SAVE detect
         bne JD_CONT          ; secondary/other -> no probe
+        .else
+        ; Without the fast send path (JIFFY_DETECT_LISTEN, set with the send path) a LISTEN probe hit makes a JiffyDOS drive
+        ; expect fast-sent bytes, so the standard-speed filename stalls LOAD/SAVE (issue #36).
+        jmp JD_CONT
+        .endif
 
 ; -----------------------------------------------------------------------------
 ; JD_DOPROBE / JD_PW / JD_HIT / JD_HR / JD_PEXIT - the probe window (fall-through, not callable)
