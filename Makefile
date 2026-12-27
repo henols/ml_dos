@@ -31,11 +31,12 @@ config-test:
 # the STOCK files in the repository root are never touched.
 jiffy-config: all
 	mkdir -p build/jiffy
-	ca65 -g -D NOTAPE basic/basic.s -o build/jiffy/basic.o
-	ca65 -g -D NOTAPE -D JIFFY_DETECT kernal/kernal.s -o build/jiffy/kernal.o
 	python3 tools/gen-stock-syms.py rom.txt kernal.bin build/jiffy/stock_syms.inc
+	ca65 -g -D NOTAPE basic/basic.s -o build/jiffy/basic.o
+	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR kernal/kernal.s -o build/jiffy/kernal.o
 	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_detect.s -o build/jiffy/jiffy_detect.o
-	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o
+	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_recv.s -o build/jiffy/jiffy_recv.o
+	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o
 	cd build/jiffy && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
 		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
@@ -90,6 +91,11 @@ iec-test:
 	$(if $(filter kernal.bin,$(KERNAL)),$(MAKE) all)
 	python3 test/iec_test.py --kernal $(KERNAL)
 
+# KERNAL-020: JIFFY kernal receive path in VICE (stock 1541; JiffyDOS drive if JIFFY_DRIVE_ROM is set,
+# else SKIPPED). See test/jiffy_recv_test.py.
+recv-test: jiffy-config
+	python3 test/jiffy_recv_test.py --kernal build/jiffy/kernal.bin
+
 harness-test:
 	python3 test/test_harness.py -v
 	python3 test/test_jiffy_compare.py -v
@@ -100,6 +106,7 @@ harness-test:
 	python3 test/test_iec_state.py
 	python3 test/test_jiffy_contract.py
 	python3 test/test_jiffy_timing.py
+	python3 test/test_jiffy_recv.py
 
 # KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
 # ACME build of the pinned DolffyDOS (see docs/JIFFY_PROVENANCE.md). Not part of the ROM image.
@@ -146,6 +153,6 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt

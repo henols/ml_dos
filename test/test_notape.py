@@ -6,7 +6,8 @@ Builds the STOCK and NOTAPE ROMs out of tree (never touches the STOCK files) and
   * every label that outside code reaches in the TAPE area is still at its STOCK address, with a
     stub or a verbatim copy there; the removed cassette code is gone;
   * the empty JIFFYROM region is $AA fill;
-  * the final build/jiffy ROM (make jiffy-config) differs from kernal.bin only in the TAPE area too.
+  * the final build/jiffy ROM (make jiffy-config) differs from kernal.bin only in the TAPE area and
+    the two three-byte splices (ACPTR $EE18, dlabye $EE03).
 Run: python3 test/test_notape.py -v
 """
 import hashlib
@@ -26,6 +27,7 @@ JIFFY_START, JIFFY_END = 0xF92F, 0xFB8D
 DETECT_SPLICES = [(0xED60, 0xED61), (0xED8E, 0xED91), (0xEE04, 0xEE05)]
 STUBS = ["tapeh", "zzz", "cste1", "cste2", "faf", "fah", "trd", "twrt", "rblk", "wblk", "jtp20",
          "read", "wrtn", "wrtz", "rd300", "cmpste", "incsal", "incr"]
+ACPTR_SPLICE = list(range(0xEE03, 0xEE06)) + list(range(0xEE18, 0xEE1B))   # KERNAL-020: dlabye jsr scatn -> jsr JD_RELEASE; acptr jsr clkhi -> jmp JDISP (make jiffy-config only)
 KEPT = [("rd300", 9), ("cmpste", 10), ("incsal", 7)]
 
 
@@ -95,8 +97,10 @@ class NoTape(unittest.TestCase):
         self.assertEqual(len(b), 8192)
         outside = [hex(ROM_START + i) for i in range(8192)
                    if a[i] != b[i] and not TAPE_START <= ROM_START + i <= TAPE_END
-                   and not any(lo <= ROM_START + i <= hi for lo, hi in DETECT_SPLICES)]
-        self.assertEqual(outside, [], "checksum byte and all code outside the tape area must match STOCK")
+                   and not any(lo <= ROM_START + i <= hi for lo, hi in DETECT_SPLICES)
+                   and ROM_START + i not in ACPTR_SPLICE]
+        self.assertEqual(outside, [], "checksum byte and all code outside the tape area must match STOCK"
+                         " (apart from the splices)")
 
     def test_freed_area_is_fill(self):
         freed = self.jiffy[JIFFY_START - ROM_START:JIFFY_END + 1 - ROM_START]
@@ -132,7 +136,7 @@ class NoTape(unittest.TestCase):
         a = open(os.path.join(ROOT, "rom.cfg")).read().splitlines()
         b = open(os.path.join(ROOT, "rom-jiffy.cfg")).read().splitlines()
         keep = lambda ls: [l.strip() for l in ls if l.strip() and not l.strip().startswith("#")
-                           and not l.strip().startswith(("TAPE", "TS_", "JIFFYROM:", "JIFFY_DETECT:", "JIFFY_STUB:"))]
+                           and not l.strip().startswith(("TAPE", "TS_", "JIFFYROM:", "JIFFY_"))]
         self.assertEqual(keep(a), keep(b))
 
 
