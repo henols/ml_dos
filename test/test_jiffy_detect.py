@@ -81,7 +81,7 @@ def main():
         nonlocal n
         assert c, msg; n += 1
 
-    for name, cmd in (('TALK', 0x48), ('LISTEN', 0x28)):
+    for name, cmd in (('TALK', 0x48),):
         s, e = probe(S, rom, cmd, lambda i: i >= 5)             # DATA pulled low for 5 polls then high
         ok(e == S['isr01'] and s.m[JFLAG] & 0x80, name + ': JiffyDOS drive detected')
         ok(s.x == 0x55 and s.y == 0x77, name + ': X/Y preserved (LOAD reloc flag)')
@@ -93,6 +93,10 @@ def main():
         ok(e == S['isr01'] and s.m[JFLAG] & 0x80 and s.x == 0x55, name + ': stuck DATA bounded')
         ok(s.reads <= 2 * 0x30 + 2, name + ': stuck DATA read count bounded')
 
+    # Issue #36: without the fast send path a LISTEN hit would make a JiffyDOS drive expect fast-sent
+    # filename bytes and stall LOAD/SAVE, so LISTEN is not probed in this build.
+    s, e = probe(S, rom, 0x28, lambda i: False)
+    ok(e == S['isr01'] and not s.m[JFLAG] & 0x80 and s.reads == 1, 'LISTEN not probed without send path')
     s, e = probe(S, rom, 0x48, lambda i: False, atn=False)
     ok(e == S['isr01'] and not s.m[JFLAG] & 0x80 and s.reads == 1, 'data byte (ATN released) not probed')
     s, e = probe(S, rom, 0x6F, lambda i: False)

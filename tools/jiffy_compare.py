@@ -78,7 +78,9 @@ def build_port(src, out):
     for name in sorted(os.listdir(src)):
         if name.endswith(".s") and name not in NOT_PORTED:
             obj = os.path.join(out, name[:-2] + ".o")
-            run(["ca65", "-I", src, "-I", out, "-o", obj, os.path.join(src, name)])
+            # upstream always probes LISTEN; the ml_dos build only does so with the send path
+            defs = ["-D", "JIFFY_DETECT_LISTEN"] if name == "jiffy_detect.s" else []
+            run(["ca65"] + defs + ["-I", src, "-I", out, "-o", obj, os.path.join(src, name)])
             objs.append(obj)
 
     cfg = os.path.join(out, "port.cfg")
