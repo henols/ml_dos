@@ -1,3 +1,5 @@
+.ifndef JIFFY_VARS_INC_DONE
+JIFFY_VARS_INC_DONE = 1
 ; =============================================================================
 ; jiffy_vars.inc - RAM, zero-page and I/O symbols used by the ported JiffyDOS routines
 ; (KERNAL-016). See docs/JIFFY_EXTRACTION.md section 2.2/2.3 and docs/MEMORY_MAP.md.
@@ -42,3 +44,4 @@ D2PRA  = $dd00   ; CIA2 port A: b0-1 VIC bank, b3 ATN out, b4 CLK out, b5 DATA o
 D2DDRA = $dd02   ; CIA2 DDRA ($3F = bits 0-5 outputs)
 VIC_RASTER = $d012
 VIC_CTRL1  = $d011
+.endif

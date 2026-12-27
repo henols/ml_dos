@@ -36,3 +36,8 @@
 .ifdef JIFFY_IEC_STATE
 .include "jiffy/iecstate.s"
 .endif
+
+.ifdef JIFFY_SEND
+.include "jiffy/jiffy_send.s"
+.include "jiffy/jiffy_sendgate.s"
+.endif

@@ -36,7 +36,7 @@ SEGMENTS = [
 ]
 NO_REFERENCE = {"JIFFY_STUB"}
 # New code in kernal/jiffy that is not part of the port, so upstream has nothing to compare it with
-NOT_PORTED = {"iecstate.s"}
+NOT_PORTED = {"iecstate.s", "jiffy_sendgate.s"}
 
 
 def run(cmd, **kw):

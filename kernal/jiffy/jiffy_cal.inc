@@ -1,3 +1,5 @@
+.ifndef JIFFY_CAL_INC_DONE
+JIFFY_CAL_INC_DONE = 1
 ; =============================================================================
 ; jiffy_cal.inc - JiffyDOS fast LOAD/SAVE calibration constants (KERNAL-016)
 ;
@@ -42,3 +44,4 @@ JS_PE = 5        ; EOI marker hold ($07 both-released) before re-park; LAST byte
 
 ; --- fast-drive detection probe (JD_*) ---
 JD_WINDOW = $30  ; ~633us probe window (placeholder - calibrate in M1)
+.endif

@@ -6,7 +6,9 @@
 ; =============================================================================
         .include "jiffy_cal.inc"
         .include "jiffy_vars.inc"
-        .include "stock_syms.inc"
+        .ifndef JIFFY_SEND
+        .include "stock_syms.inc"   ; standalone (port comparison) build; in the ROM build the labels are real
+        .endif
 
         .export JS_PREP, JS_TX, JS_BANKSET, JS_GATE, JS_STOCK, JS_SLOW, JS_T3, JS_T4
         .export JS_MK_T0, JS_MK_SL1, JS_MK_SL2, JS_MK_SL3, JS_MK_SL4, JS_MK_EOI, JS_MK_RP, JS_RG, JS_RG_END   ; timing markers (tools/jiffy_timing.py)
