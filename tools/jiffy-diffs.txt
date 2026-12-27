@@ -3,3 +3,7 @@
 # Every entry is the operand of an absolute jmp: same 3 cycles, different (stock) target.
 JIFFY_RECV   5  2  JDISP: jmp $F841 (DolphinDOS ACPTR fork) became jmp JD_ACPSTOCK (jsr clkhi / jmp acp00a)
 JIFFY_GATE  21  2  JS_STOCK: jmp $F96F (DolphinDOS send engine) became jmp JS_SLOW (jsr datahi / jmp isour_go)
+# KERNAL-019 interrupt contract: the stock acptr/isour exits always cli; the upstream port masked IRQs.
+JIFFY_TX    91  2  JS_TX: cli added before the final rts (isour returns with IRQs enabled); segment is one byte longer
+JIFFY_RECV  20  1  JR_MORE now begins with cli (every ACPTR returns with IRQs enabled): bvc operand is one byte shorter
+JIFFY_RECV  22  1  same, bmi operand

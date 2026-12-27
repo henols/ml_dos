@@ -57,6 +57,8 @@ jobs:
         run: make configs
       - id: unit
         run: make harness-test
+      - name: JiffyDOS cycle budgets
+        run: make jiffy-timing
         continue-on-error: true
       - name: DolffyDOS reference (non-blocking, not part of the gate)
         run: make dolffydos

@@ -9,6 +9,7 @@
         .include "stock_syms.inc"
 
         .export JS_PREP, JS_TX, JS_BANKSET, JS_GATE, JS_STOCK, JS_SLOW, JS_T3, JS_T4
+        .export JS_MK_T0, JS_MK_SL1, JS_MK_SL2, JS_MK_SL3, JS_MK_SL4, JS_MK_EOI, JS_MK_RP, JS_RG, JS_RG_END   ; timing markers (tools/jiffy_timing.py)
 
 ; -----------------------------------------------------------------------------
 ; JS_PREP
@@ -51,7 +52,7 @@ JS_PREP:
 ;   Reads:    BSOUR, R2D2, D2PRA (DATA in), VIC_RASTER, VIC_CTRL1.
 ;   Writes:   D2PRA (park, edge, four slots, optional EOI marker, re-park); JSEDGE, JSPARK,
 ;             JS_S1..JS_S4.
-;   Exit:     rts, CLK asserted / DATA released (re-parked). A, Y clobbered, X preserved.
+;   Exit:     rts, CLK asserted / DATA released (re-parked), IRQs enabled (cli). A, Y clobbered, X preserved.
 ;   Timing:   from the sync edge the four $DD00 writes land at +11/+24/+35/+48 cycles; the
 ;             sequence from `sta D2PRA` (edge) to slot4 must stay contiguous.
 ; -----------------------------------------------------------------------------
@@ -75,36 +76,45 @@ JS_RG:
         and #$07
         cmp #$07
         bcs JS_RG
+JS_RG_END:
         lda JSEDGE
+JS_MK_T0:
         sta D2PRA            ; SYNC EDGE: release CLK (drive edge-locks)  [T0] (bank preserved;
         bit R2D2             ; 3-cycle pad: keeps slot1 at the measured cadence
         lda JS_S1
+JS_MK_SL1:
         sta D2PRA            ; slot1 (~+11): CLK=bit4, DATA=bit5, bank preserved
         .repeat JS_P2
         nop
         .endrepeat
         lda JS_S2
+JS_MK_SL2:
         sta D2PRA            ; slot2 (~+23): precomputed (no lsr drift), bank preserved
         .repeat JS_P3
         nop
         .endrepeat
         lda JS_S3
+JS_MK_SL3:
         sta D2PRA            ; slot3 (~+35): CLK=bit3, DATA=bit1, bank preserved
         .repeat JS_P4
         nop
         .endrepeat
         lda JS_S4
+JS_MK_SL4:
         sta D2PRA            ; slot4 (~+48): CLK=bit2, DATA=bit0, bank preserved
         bit R2D2             ; EOI flag (bit7): last byte of this transmission?
         bpl JS_RP            ; not EOI -> straight to re-park
         lda JSEDGE
+JS_MK_EOI:
         sta D2PRA            ; EOI marker (~+60): release both lines so the drive
         .repeat JS_PE
         nop                  ; finalizes the filename/file (else it waits for more bytes)
         .endrepeat
 JS_RP:
         lda JSPARK
+JS_MK_RP:
         sta D2PRA            ; re-park: CLK-out asserted (drive re-arms for next byte), bank preserved
+        cli                  ; stock isour contract: CIOUT returns with IRQs enabled (sei at $ED40, cli at its end)
         rts
 
 ; -----------------------------------------------------------------------------
@@ -112,7 +122,7 @@ JS_RP:
 ; CONTRACT
 ;   Entry:    jmp from isour, I flag set, BSOUR = byte, Y = caller's Y.
 ;   Reads:    JFLAG bit 7, D2PRA bit 3 (ATN out).
-;   Exit:     fast path: rts with carry clear (CIOUT success), Y preserved, IRQs stay masked.
+;   Exit:     fast path: rts with carry clear (CIOUT success), Y preserved, IRQs enabled (cli in JS_TX).
 ;             otherwise JS_STOCK -> JS_SLOW -> continues the stock isour at isour_go.
 ;   Clobbers: A (and flags).
 ; -----------------------------------------------------------------------------
@@ -121,8 +131,8 @@ JS_RP:
 ; JiffyDOS drive ($9e bit7) and we are past the ATN command phase (ATN-out released),
 ; fast-send the buffered byte ($95) via JS_TX; else fall through to the stock engine
 ; ($f96f: Dolphin parallel probe / serial). Preserves Y (JS_TX uses it as table idx);
-; A is caller-saved by CIOUT, X is untouched by JS_TX. IRQs stay masked (sei at $ed40)
-; through the burst and are re-enabled by the stock close at end of SAVE.
+; A is caller-saved by CIOUT, X is untouched by JS_TX. IRQs are masked (sei at $ed40)
+; through the burst and re-enabled by JS_TX (cli) like the stock isour exit.
 JS_GATE:
         lda JFLAG
         bpl JS_STOCK         ; not jiffy-armed -> stock send

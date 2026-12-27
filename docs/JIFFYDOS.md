@@ -443,7 +443,7 @@ R3 14 -> +3, R4 10 -> +2, R5 10 -> +2, R6 11 -> +1, R7 10 -> +2, R8 0-3.
 | D-2 | CBM's Errors section refers to the wrong step labels (Send quotes R7a, Receive quotes S7a). | CBM | VT-10 |
 | D-3 | Host slot offsets 11/23/35/47 (code) versus 11/24/35/48 (comments) versus device slot centres 14/27/38/51 us and EOI marker at +60 (code and comment) versus 64 us (ML). | DD, ML | VT-03 |
 | D-4 | Probe window: 633 us (DD placeholder) versus 413 us (OR) versus 400 us (CBM) versus 218 us drive-side threshold (CBM). | DD, OR, CBM | VT-04 |
-| D-5 | Receive read targets +4/+14/+25/+36 (`jd_cal.inc` comment) versus code +16/+26/+36/+48. Reference point unknown. | DD | VT-02 |
+| D-5 (code offsets confirmed by `tools/jiffy_timing.py` and VICE, KERNAL-019: see JIFFY_TIMING.md) | Receive read targets +4/+14/+25/+36 (`jd_cal.inc` comment) versus code +16/+26/+36/+48. Reference point unknown. | DD | VT-02 |
 | D-6 | Licence of the Open ROMs reference: `references/README.md` says GPL-3.0; `OPENROMS_ANALYSIS.md` says LGPL-3.0-or-later. Either way, code and text from it must not be copied. | repo docs | VT-11 |
 | D-7 | PAL versus NTSC: DD calibration is for NTSC-like timing (`JT_STAB` comment, `jd_cal.inc`). The 2.3 percent cycle-time difference is not verified to be tolerated. | DD | VT-09 |
 

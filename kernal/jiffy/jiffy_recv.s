@@ -45,7 +45,7 @@ JD_BANKSET:                  ; receive: DDRA out + capture bank + park (DATA ass
 ; JR_ONE CONTRACT
 ;   Entry:    from JDISP; X = caller's X (LOAD relocate flag, preserved).
 ;   Writes:   STATUS bit 6 on EOI; JV/JC/JEDGE/JPARK (JD_BANKSET); JRX.
-;   Exit:     rts with A = byte, carry clear. IRQs stay masked except after an EOI byte (cli).
+;   Exit:     rts with A = byte, carry clear, IRQs enabled (cli), as stock acptr.
 ; JT_RX CONTRACT
 ;   Entry:    DDRA set, DATA asserted (JD_BANKSET ran), I flag set.
 ;   Reads:    D2PRA x5, JEDGE, JPARK, JC, VIC_RASTER, VIC_CTRL1.
@@ -55,6 +55,8 @@ JD_BANKSET:                  ; receive: DDRA out + capture bank + park (DATA ass
 ;   Timing:   edge -> read0..read3 -> terminal -> ACK is contiguous, no jsr/branch in it.
 ; -----------------------------------------------------------------------------
         .segment "JIFFY_RECV"
+; Timing markers: zero-byte labels read by tools/jiffy_timing.py (budgets in tools/jiffy-timing.txt).
+        .export JT_MK_T0, JT_MK_RD0, JT_MK_RD1, JT_MK_RD2, JT_MK_RD3, JT_MK_TERM, JT_MK_ACK
 ; JiffyDOS fast RECEIVE - shared tight core (JT_RX) + ACPTR single-byte wrapper.
 ;
 ; JT_RX receives ONE byte with the cycle-critical edge->4 reads->terminal->ack
@@ -85,10 +87,10 @@ JR_ONE:
         ora #$40
         sta STATUS
         pla
-        cli                  ; last byte -> restore interrupts
 JR_MORE:
+        cli                  ; stock acptr contract: every ACPTR returns with IRQs enabled (serial4.0.s)
         ldx JRX              ; restore caller's X (the relocate flag)
-        clc                  ; (more) keep IRQs masked between bytes (no per-byte jitter)
+        clc
         rts
 JT_RX:
 JT_WC:
@@ -112,6 +114,7 @@ JT_WC2:
         and #$ef
         sta VIC_CTRL1        ; BRING-UP SCAFFOLD: blank screen (debug only)
 .else
+        .export JT_RG, JT_RG_END
         sec                  ; raster guard (screen ON): keep the read window off VIC badlines
 JT_RG:
         lda VIC_RASTER       ; current raster line
@@ -119,19 +122,23 @@ JT_RG:
         and #$07
         cmp #$07
         bcs JT_RG            ; spin while phase==7 (a badline starts next line) -> issue edge clear of it
+JT_RG_END:
 .endif
         lda JEDGE            ; $c4|JV : release DATA = SYNC EDGE, VIC bank preserved (abs-load +2cyc
+JT_MK_T0:
         sta D2PRA            ;          absorbed: drive locks to the edge, reads follow it)
         lda #$07             ; seed A = K (CIA2 bank/RS232 low bits)
         .repeat JT_R0
         nop                  ; edge -> read0 alignment (tunable)
         .endrepeat
+JT_MK_RD0:
         eor D2PRA            ; read0: A = pair0 in b6,7
         lsr
         lsr
         .repeat JT_R1
         nop
         .endrepeat
+JT_MK_RD1:
         eor D2PRA            ; read1
         lsr
         lsr
@@ -139,6 +146,7 @@ JT_RG:
         .repeat JT_R2
         nop
         .endrepeat
+JT_MK_RD2:
         eor D2PRA            ; read2
         lsr
         lsr
@@ -146,13 +154,16 @@ JT_RG:
         .repeat JT_R3
         nop
         .endrepeat
+JT_MK_RD3:
         eor D2PRA            ; read3 -> A = full byte
         pha
         .repeat JT_TG
         nop
         .endrepeat
         lda JPARK            ; $e4|JV : ACK value, bank preserved (abs-load +2cyc paid back by JT_TG=0
+JT_MK_TERM:
         bit D2PRA            ;          so the terminal sample keeps its read3->bit timing)
+JT_MK_ACK:
         sta D2PRA            ; re-assert DATA = ACK -> drive re-parks at FFB8
         php
         pla
