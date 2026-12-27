@@ -36,7 +36,7 @@ def build():
     cfg = os.path.join(d, "t.cfg")
     with open(cfg, "w") as f:
         f.write('MEMORY { M: start=$F900, size=$0700, file="%s", fill=yes, fillval=$00; }\n'
-                'SEGMENTS { JIFFY_LOAD: load=M, type=ro, start=$FA50; JIFFY_STUB: load=M, type=ro, start=$FA90; }\n' % binf)
+                'SEGMENTS { JIFFY_LOAD: load=M, type=ro, start=$FA50; JIFFY_STUB: load=M, type=ro, start=$FAC0; }\n' % binf)
     src = os.path.join(ROOT, "kernal", "jiffy")
     objs = []
     for name, path in (("load", os.path.join(src, "jiffy_load.s")), ("fake", os.path.join(d, "fake.s"))):
@@ -52,7 +52,7 @@ def build():
     return open(binf, "rb").read(), syms
 
 
-def run_load(code, S, data, start=0x0801, jflag=0x80, verck=0, entry="JT_GATE", last_term=0x40):
+def run_load(code, S, data, start=0x0801, jflag=0x80, verck=0, entry="JT_GATE", last_term=0x40, stall_after=None):
     """Run the LOAD body feeding `data` through the fake JT_RX; EOI is signalled with the last byte."""
     bus = Bus([0] * 4)
     traps = {a: k for k, a in STOCK.items()}
@@ -67,6 +67,8 @@ def run_load(code, S, data, start=0x0801, jflag=0x80, verck=0, entry="JT_GATE", 
         hit, pc = cpu.run(pc)
         log.append(hit)
         if hit == "rx":
+            if stall_after is not None and len(data) - len(queue) >= stall_after - 1:
+                bus.ready = False
             assert queue, "loop asked for more bytes than the file has"
             cpu.a = queue.pop(0)
             cpu.m[JT_TERM] = last_term if not queue else 0x00     # EOI = CLK high, DATA low
@@ -118,6 +120,15 @@ def main():
 
     # --- never ends in a stock-drive state: STATUS only gets bit 6, no timeout bits --------------
     assert cpu.m[STATUS] == 0x40, "STATUS must be exactly EOI"
+    checks += 1
+
+    # --- stalled drive: bounded wait drops to the stock body at the right pointer --------------------
+    data = [(i * 5 + 1) & 0xFF for i in range(10)]
+    cpu, log, q = run_load(code, S, data, start=0x0801, stall_after=4)
+    assert log[-1] == "ld40", "a stalled drive must fall back to the stock body: %s" % log[-3:]
+    assert [cpu.m[0x0801 + i] for i in range(4)] == data[:4] and cpu.m[0x0805] == 0
+    assert (cpu.m[EAL], cpu.m[EAH]) == (0x05, 0x08), "ld40 must resume at the next byte"
+    assert cpu.i == 0, "IRQs must be re-enabled so STOP can be polled"
     checks += 1
 
     print("jiffy load: %d check groups passed (JT_LOD, fallbacks, order/page-crossing/EOI)" % checks)

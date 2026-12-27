@@ -38,7 +38,7 @@ JT_GATE:
         ldy #$00             ; Y=0 store index (kept 0 throughout)
         jsr JD_BANKSET       ; DDRA out + capture VIC bank + park (DATA asserted, bank preserved)
 JT_BL:
-        jsr JT_RX            ; receive one byte (cycle-critical core)
+        jsr JL_WAIT          ; bounded wait for the drive's ready edge, then JT_RX (cycle-critical core)
         sta (EAL),y          ; store byte to load pointer
         inc EAL
         bne JT_NC
@@ -68,3 +68,34 @@ JT_GSTK:
 JT_LOD:
         jsr loding
         jmp JT_GATE
+
+; -----------------------------------------------------------------------------
+; JL_WAIT - bounded wait for the drive's ready edge, then JT_RX (KERNAL-022)
+; PORT: not in upstream. JT_RX waits forever with IRQs masked. Same bounded wait as JR_WAIT, done
+;       outside the timed window so JT_RX stays byte-identical to upstream.
+; CONTRACT
+;   Entry:    jsr from JT_BL; I flag set; EAL/EAH = next byte to store.
+;   Reads:    D2PRA bit 6 (CLK in high = drive ready).
+;   Writes:   JT_TERM (outer counter, overwritten by JT_RX).
+;   Exit:     ready -> jmp JT_RX (returns to JT_BL). Timeout (about 0.7 s) -> return address
+;             dropped, IRQs re-enabled and control passes to the stock body (ld40) at the same
+;             load pointer: it polls STOP, handles the timeout bit and retries, so a stalled
+;             drive can be stopped and ld40's ACPTR reports ST as stock does.
+;   Clobbers: A, X.
+; -----------------------------------------------------------------------------
+JL_WAIT:
+        ldx #$00
+        stx JT_TERM
+JL_WL:
+        bit D2PRA
+        bvs JL_GO            ; CLK in high -> drive ready
+        dex
+        bne JL_WL
+        dec JT_TERM
+        bne JL_WL
+        pla
+        pla                  ; drop the return into JT_BL
+        cli
+        jmp ld40             ; stock body continues from EAL/EAH with STOP and timeout handling
+JL_GO:
+        jmp JT_RX

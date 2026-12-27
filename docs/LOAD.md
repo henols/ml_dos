@@ -17,10 +17,12 @@ binary-identical to 901227-03.
   STOP flag ($91) is only updated by the IRQ keyboard scan, which is masked, so polling it would read a
   stale value. Fixing it means opening an IRQ window between bytes, which breaks the timed receive window
   (the drive keeps clocking). Not attempted without a drive to measure against.
-- **Timeout:** the stock loop clears the timeout bit and retries on a read timeout. The fast loop has no
-  per-byte timeout; JR_WAIT (KERNAL-020) bounds only the ACPTR path. A drive that stops mid-LOAD hangs
-  the machine (open item VT-06). Bounding this needs a timed wait inside the cycle-critical loop and is
-  out of scope for this item.
+- **Timeout (bounded, KERNAL-022):** before each byte `JL_WAIT` waits up to about 0.7 s for the drive's
+  ready edge (same bound as `JR_WAIT`, outside the timed window, so `JT_RX` is unchanged). On timeout it
+  re-enables IRQs and jumps to the stock body `ld40` at the current load pointer. The stock loop then polls
+  STOP and handles the timeout bit and retries, so a stalled drive no longer hangs the machine and STOP
+  works again. Only a stall that begins inside a byte's timed window (after the ready edge) is not covered.
+  Host-tested (`test_jiffy_load.py`, stalled-drive case); the real-drive timing is not verified.
 - ST: EOI sets bit 6 only, as the stock LOAD does.
 
 ## Verification status

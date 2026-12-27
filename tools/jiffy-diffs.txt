@@ -8,3 +8,4 @@ JIFFY_TX    91  2  JS_TX: cli added before the final rts (isour returns with IRQ
 JIFFY_RECV  20  1  JR_MORE now begins with cli (every ACPTR returns with IRQs enabled): bvc operand is one byte shorter
 JIFFY_RECV  22  1  same, bmi operand
 JIFFY_RECV  14  2  JR_ONE: jsr JT_RX became jsr JR_WAIT (bounded first-edge wait, then jmp JT_RX); same 3 cycles
+JIFFY_LOAD  15  2  JT_BL: jsr JT_RX became jsr JL_WAIT (bounded first-edge wait, then jmp JT_RX; falls back to ld40 on timeout); same 3 cycles
