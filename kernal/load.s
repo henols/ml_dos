@@ -65,7 +65,15 @@ ld25	ldx sa          ;save sa in .x
 	sta eal
 	lda memuss+1
 	sta eah
-ld30	jsr loding      ;tell user loading
+ld30
+.ifdef JIFFY_LOAD
+	; KERNAL-022 (JIFFY/NOTAPE only): same 3 bytes as the jsr below. JT_LOD tells the user, then
+	; JT_GATE runs the fast body loop (jiffy LOAD) or falls back to ld40 (stock loop).
+	.import JT_LOD
+	jmp JT_LOD
+.else
+	jsr loding      ;tell user loading
+.endif
 ;
 ld40	lda #$fd        ;mask off timeout
 	and status

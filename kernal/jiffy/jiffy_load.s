@@ -8,7 +8,7 @@
         .include "stock_syms.inc"
 
         .import JD_BANKSET, JT_RX
-        .export JT_GATE, JT_GSTK
+        .export JT_GATE, JT_GSTK, JT_LOD
 
 ; -----------------------------------------------------------------------------
 ; JT_GATE - fast LOAD body (entered instead of the stock body at ld40)
@@ -54,3 +54,17 @@ JT_NC:
         jmp ld_done          ; stock LOAD done path (UNTLK / wrap-up)
 JT_GSTK:
         jmp ld40             ; original stock LOAD body (ST-clear + serial/parallel)
+
+; -----------------------------------------------------------------------------
+; JT_LOD - LOAD body entry from the load.s splice (KERNAL-022)
+; PORT: not in upstream (DD splices at $EECA after the `jsr loding`; the stock KERNAL has no free
+;       bytes there, so load.s replaces `jsr loding` with `jmp JT_LOD` in the same 3 bytes).
+; CONTRACT
+;   Entry:    jmp from load.s ld30; same state as the stock `jsr loding`.
+;   Exit:     `jsr loding` (prints LOADING when in direct mode), then JT_GATE.
+;   Clobbers: as loding and JT_GATE.
+; -----------------------------------------------------------------------------
+        .segment "JIFFY_STUB"
+JT_LOD:
+        jsr loding
+        jmp JT_GATE
