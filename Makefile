@@ -45,6 +45,26 @@ jiffy-config: all
 	python3 tools/notape-balance.py build/jiffy/kernal.bin kernal.bin
 	test `wc -c < build/jiffy/kernal.bin` -eq 8192
 
+# NOTAPE + fast IEC send (KERNAL-021, JIFFY_SEND): splices kernal/jiffy/jiffy_send.s into isour. Output in
+# build/jiffy-send/ only. See docs/IEC_SEND.md.
+jiffy-send-config: all
+	mkdir -p build/jiffy-send
+	ca65 -g -D NOTAPE -D JIFFY_SEND basic/basic.s -o build/jiffy-send/basic.o
+	ca65 -g -D NOTAPE -D JIFFY_SEND kernal/kernal.s -o build/jiffy-send/kernal.o
+	cd build/jiffy-send && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o
+	cd build/jiffy-send && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
+		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
+	else \
+		python3 ../../checksum.py --new basic.bin 0xa0 0x1f52; \
+	fi
+	python3 tools/notape-balance.py build/jiffy-send/kernal.bin kernal.bin
+	test `wc -c < build/jiffy-send/kernal.bin` -eq 8192
+	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/jiffy-send/rom.map --bin build/jiffy-send/kernal.bin --labels build/jiffy-send/rom.lbl --check
+
+jiffy-send-test: jiffy-send-config
+	python3 test/test_jiffy_send.py
+	python3 test/test_jiffy_send_vice.py
+
 # ROM space budget: occupancy report plus overflow, gap and entry point checks (KERNAL-014).
 # See docs/ROM_BUDGET.md. ROM_BUDGET_ARGS=--analyze adds unused/duplicate findings.
 ROM_BUDGET_ARGS ?=

@@ -24,3 +24,7 @@ an unsupported device never gets a JIFFY bit and stays on standard IEC.
 Status: the module is complete and host-tested. Hooking it into talk/listn/untlk/unlsn/clall needs ROM space;
 the stock ROM has none (`docs/ROM_BUDGET.md`) and the JIFFY region is size 0, so wiring is left to the change
 that carves that region.
+
+## Send gate (KERNAL-021)
+The fast send path currently gates on `JFLAG` bit 7 and ATN (`docs/IEC_SEND.md`); moving it to
+`iec_state_fast` waits for the state module to be wired into talk/listen/untalk/unlisten.

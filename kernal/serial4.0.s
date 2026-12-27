@@ -47,7 +47,12 @@ isoura	sei
 	jsr w1ms        ;delay 1 ms
 
 isour	sei             ;no irq's allowed
+.ifdef JIFFY_SEND
+	jmp JS_ENTRY    ;fast send fork (kernal/jiffy/jiffy_sendgate.s); same size as the jsr it replaces
+isour_go
+.else
 	jsr datahi      ;make sure data is released
+.endif
 	jsr debpia      ;data should be low
 	bcs nodev
 	jsr clkhi       ;clock line high

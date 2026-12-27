@@ -33,3 +33,7 @@ STOCK in the repository root. Configs never write outside their own directory.
 
 No feature code exists yet and stock has no free ROM bytes, so JIFFY/MEATLOAF/DEBUG images
 are currently byte-identical to STOCK. Feature code arrives in later items.
+
+## JIFFY_SEND (KERNAL-021)
+`make jiffy-send-config` builds NOTAPE + `-D JIFFY_SEND` into `build/jiffy-send/` (8192 bytes,
+fast IEC send spliced into `isour`). See `IEC_SEND.md`.

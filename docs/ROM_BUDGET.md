@@ -119,3 +119,7 @@ addresses in the JIFFY build are the 3-byte `jmp JDISP` at $EE18 and the 3-byte 
 ## 6. Assumptions
 
 KERNAL-013 (a dependency of this card) left no output in the repository; this work does not depend on it.
+
+## JIFFY_SEND (KERNAL-021)
+The send code lives in the NOTAPE `JIFFYROM` region ($F92F-$FB8D, 607 bytes) with segments placed
+at fixed addresses in `rom-jiffy.cfg`; `make jiffy-send-config` runs the budget check on it.
