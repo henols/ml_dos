@@ -13,7 +13,10 @@ binary-identical to 901227-03.
 
 ## Deviations from the stock loop (inherited from DolffyDOS, not changed here)
 - **STOP key:** the stock loop checks STOP per byte (ld40). The fast loop holds IRQs masked for the whole
-  transfer and does not poll STOP, so STOP cannot interrupt a jiffy LOAD.
+  transfer and does not poll STOP, so STOP cannot interrupt a jiffy LOAD. It cannot be added cheaply: the
+  STOP flag ($91) is only updated by the IRQ keyboard scan, which is masked, so polling it would read a
+  stale value. Fixing it means opening an IRQ window between bytes, which breaks the timed receive window
+  (the drive keeps clocking). Not attempted without a drive to measure against.
 - **Timeout:** the stock loop clears the timeout bit and retries on a read timeout. The fast loop has no
   per-byte timeout; JR_WAIT (KERNAL-020) bounds only the ACPTR path. A drive that stops mid-LOAD hangs
   the machine (open item VT-06). Bounding this needs a timed wait inside the cycle-critical loop and is
