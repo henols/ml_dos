@@ -62,7 +62,6 @@ class Send(unittest.TestCase):
 
     def test_layout(self):
         self.assertEqual(len(ROM), 8192)
-        self.assertEqual(LBL['JS_TX'] & 0xFF, 0x40)
         tx = LBL['JS_TX']
         self.assertEqual(tx >> 8, (tx + 0x5C) >> 8, 'JS_TX must not cross a page')
 

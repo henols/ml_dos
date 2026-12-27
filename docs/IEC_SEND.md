@@ -33,3 +33,10 @@ fast byte until the stock `cli` on the next stock path/`clsei`, as upstream.
 `make jiffy-send-test`: `test/test_jiffy_send.py` (all 256 values x 4 VIC banks, splice, layout,
 fallbacks) and `test/test_jiffy_send_vice.py` (stock drive stays standard; JiffyDOS drive tests
 need `JIFFY_DRIVE_ROM` and are SKIPPED, never PASS, without it).
+
+## Layout with detect and receive
+
+`make jiffy-send-config` links the send code together with KERNAL-018 detection and KERNAL-020 receive
+(`-D JIFFY_DETECT -D JIFFY_ACPTR -D JIFFY_SEND`). The send segments (`JIFFY_ENTRY`, `JIFFY_PREP`,
+`JIFFY_JSBANK`, `JIFFY_GATE`, `JIFFY_TAB`) float after `JIFFY_DETECT`; `JIFFY_TX` is pinned at `$FB00` so
+the cycle-critical burst stays inside one page. `JS_SLOW` shares `JIFFY_STUB` with the receive and detect stubs.

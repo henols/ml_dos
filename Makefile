@@ -50,8 +50,11 @@ jiffy-config: all
 jiffy-send-config: all
 	mkdir -p build/jiffy-send
 	ca65 -g -D NOTAPE -D JIFFY_SEND basic/basic.s -o build/jiffy-send/basic.o
-	ca65 -g -D NOTAPE -D JIFFY_SEND kernal/kernal.s -o build/jiffy-send/kernal.o
-	cd build/jiffy-send && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o
+	python3 tools/gen-stock-syms.py rom.txt kernal.bin build/jiffy-send/stock_syms.inc
+	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR -D JIFFY_SEND kernal/kernal.s -o build/jiffy-send/kernal.o
+	ca65 -g -I kernal/jiffy -I build/jiffy-send kernal/jiffy/jiffy_detect.s -o build/jiffy-send/jiffy_detect.o
+	ca65 -g -I kernal/jiffy -I build/jiffy-send kernal/jiffy/jiffy_recv.s -o build/jiffy-send/jiffy_recv.o
+	cd build/jiffy-send && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o
 	cd build/jiffy-send && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
 		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
