@@ -293,13 +293,13 @@ def main():
                    mapping[seqs[17]]], "consecutive bytes corrupted: %s" % got
     checks += 1
 
-    # --- EOI: STATUS bit 6, byte intact, IRQs re-enabled ------------------------------------
+    # --- EOI: STATUS bit 6, byte intact, IRQs enabled on return ------------------------------------
     cpu, bus, hit = receive(code, S, seqs[0x5A], eoi=True)
     assert hit == "caller" and cpu.a == mapping[seqs[0x5A]], "EOI byte lost"
     assert cpu.m[STATUS] & 0x40, "EOI must set STATUS bit 6"
     assert cpu.i == 0, "EOI byte must re-enable IRQs (cli)"
     cpu, bus, hit = receive(code, S, seqs[0x5A], eoi=False)
-    assert cpu.i == 1, "non-final byte keeps IRQs masked"
+    assert cpu.i == 0, "every ACPTR returns with IRQs enabled, as stock does (KERNAL-019 contract)"
     checks += 3
 
     # --- timeout: drive never raises CLK -----------------------------------------------------------
