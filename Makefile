@@ -67,6 +67,25 @@ jiffy-send-config: all
 	test `wc -c < build/jiffy-send/kernal.bin` -eq 8192
 	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/jiffy-send/rom.map --bin build/jiffy-send/kernal.bin --labels build/jiffy-send/rom.lbl --check
 
+wedge-config: all
+	mkdir -p build/wedge
+	ca65 -g -D NOTAPE -D JIFFY_SEND basic/basic.s -o build/wedge/basic.o
+	python3 tools/gen-stock-syms.py rom.txt kernal.bin build/wedge/stock_syms.inc
+	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR -D JIFFY_SEND -D WEDGE kernal/kernal.s -o build/wedge/kernal.o
+	ca65 -g -D JIFFY_DETECT_LISTEN -I kernal/jiffy -I build/wedge kernal/jiffy/jiffy_detect.s -o build/wedge/jiffy_detect.o
+	ca65 -g -I kernal/jiffy -I build/wedge kernal/jiffy/jiffy_recv.s -o build/wedge/jiffy_recv.o
+	ca65 -g -I kernal/jiffy -I build/wedge kernal/jiffy/jiffy_error.s -o build/wedge/jiffy_error.o
+	cd build/wedge && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o jiffy_error.o
+	cd build/wedge && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
+		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
+	else \
+		python3 ../../checksum.py --new basic.bin 0xa0 0x1f52; \
+	fi
+	python3 tools/notape-balance.py build/wedge/kernal.bin kernal.bin
+	test `wc -c < build/wedge/kernal.bin` -eq 8192
+	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/wedge/rom.map --bin build/wedge/kernal.bin --labels build/wedge/rom.lbl --vector-override 16=wedge_basin --check
+	python3 tools/wedge-check.py build/wedge/rom.lbl
+
 jiffy-send-test: jiffy-send-config
 	python3 test/test_jiffy_send.py
 	python3 test/test_jiffy_send_vice.py
@@ -217,6 +236,9 @@ api-test: all jiffy-config jiffy-send-config
 	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 
-.PHONY: jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
+
+wedge-test: wedge-config
+	python3 test/test_wedge_vice.py

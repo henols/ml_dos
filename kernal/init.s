@@ -63,7 +63,12 @@ movos2	sta (tmp2),y     ;put in user
 ;
 vectss	.word key,timb,nnmi
 	.word nopen,nclose,nchkin
-	.word nckout,nclrch,nbasin
+	.word nckout,nclrch
+.ifdef WEDGE
+	.word wedge_basin
+.else
+	.word nbasin
+.endif
 	.word nbsout,nstop,ngetin
 	.word nclall,timb ;goto break on a usrcmd jmp
 	.word nload,nsave
