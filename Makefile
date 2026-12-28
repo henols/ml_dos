@@ -130,6 +130,7 @@ harness-test:
 	python3 test/test_jiffy_contract.py
 	python3 test/test_jiffy_timing.py
 	python3 test/test_jiffy_recv.py
+	python3 test/test_kernal_api.py
 
 # KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
 # ACME build of the pinned DolffyDOS (see docs/JIFFY_PROVENANCE.md). Not part of the ROM image.
@@ -176,6 +177,16 @@ stock-test:
 	python3 test/stock_suite.py --kernal $(KERNAL) $(STOCK_ARGS)
 
 
-.PHONY: config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+# KERNAL-025: public API. Static checks of the jump table, hardware vectors and RAM vector
+# defaults of every shipped image, then the register/flag/stack record of each jump table call
+# in VICE against the stock 901227-03 baseline. See docs/KERNAL_API.md.
+API_ALLOW ?=
+api-test: all jiffy-config jiffy-send-config
+	python3 test/test_kernal_api.py -v
+	python3 test/api_suite.py --kernal kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
+	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
+	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
+
+.PHONY: api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
