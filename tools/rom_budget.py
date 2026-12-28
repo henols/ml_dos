@@ -122,8 +122,14 @@ def read_entry_baseline(path):
     return {k: v for k, v in pairs}
 
 
-def check(rows, areas, data, labels, entry_baseline):
+def check(rows, areas, data, labels, entry_baseline, vector_overrides=()):
     errors = []
+    entry_baseline = dict(entry_baseline)
+    for off, name in vector_overrides:
+        # a build that deliberately points a default vector elsewhere (the wedge's CHRIN, KERNAL-034)
+        vec = bytearray.fromhex(entry_baseline["vectss"])
+        vec[off:off + 2] = labels[name].to_bytes(2, "little")
+        entry_baseline["vectss"] = vec.hex()
     for r in rows:
         if r["used"] > r["region"]:
             errors.append("%s overflows its region by %d bytes" % (r["segment"], r["used"] - r["region"]))
@@ -210,6 +216,8 @@ def main(argv=None):
     p.add_argument("--bin", default=os.path.join(ROOT, "kernal.bin"))
     p.add_argument("--labels", default=os.path.join(ROOT, "rom.txt"))
     p.add_argument("--entry-points", default=os.path.join(ROOT, "baseline", "entry-points.txt"))
+    p.add_argument("--vector-override", action="append", default=[], metavar="OFFSET=LABEL",
+                   help="expect the word at byte OFFSET of vectss to be the address of LABEL (e.g. 16=wedge_basin)")
     p.add_argument("--check", action="store_true")
     p.add_argument("--analyze", action="store_true")
     p.add_argument("--json", action="store_true")
@@ -245,7 +253,8 @@ def main(argv=None):
         print(analyze(data, labels, rows, srcs))
     if a.check:
         base = read_entry_baseline(a.entry_points) if os.path.exists(a.entry_points) else {}
-        errors = check(rows, areas, data, labels, base)
+        overrides = [(int(o), n) for o, n in (v.split("=") for v in a.vector_override)]
+        errors = check(rows, areas, data, labels, base, overrides)
         if not base:
             errors.append("entry point baseline %s missing" % a.entry_points)
         for e in errors:
