@@ -33,11 +33,12 @@ jiffy-config: all
 	mkdir -p build/jiffy
 	python3 tools/gen-stock-syms.py rom.txt kernal.bin build/jiffy/stock_syms.inc
 	ca65 -g -D NOTAPE basic/basic.s -o build/jiffy/basic.o
-	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR kernal/kernal.s -o build/jiffy/kernal.o
+	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR -D JIFFY_LOAD kernal/kernal.s -o build/jiffy/kernal.o
 	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_detect.s -o build/jiffy/jiffy_detect.o
 	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_recv.s -o build/jiffy/jiffy_recv.o
 	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_error.s -o build/jiffy/jiffy_error.o
-	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o jiffy_error.o
+	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_load.s -o build/jiffy/jiffy_load.o
+	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o jiffy_error.o jiffy_load.o
 	cd build/jiffy && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
 		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
@@ -154,6 +155,7 @@ harness-test:
 	python3 test/test_jiffy_recv.py
 	python3 test/test_kernal_api.py
 	python3 test/test_iec_trace.py
+	python3 test/test_jiffy_load.py
 
 # KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
 # ACME build of the pinned DolffyDOS (see docs/JIFFY_PROVENANCE.md). Not part of the ROM image.

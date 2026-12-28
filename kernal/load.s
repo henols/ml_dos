@@ -56,7 +56,14 @@ ld25	ldx sa          ;save sa in .x
 	lsr a
 	lsr a
 	bcs ld90        ;file not found...
+.ifdef JIFFY_LOAD
+	; KERNAL-022 (JIFFY/NOTAPE only): same 3 bytes as the jsr below. JT_HDR2 reads the high byte
+	; and reports FILE NOT FOUND when no drive talked (see jiffy_load.s).
+	.import JT_HDR2
+	jsr JT_HDR2
+.else
 	jsr acptr
+.endif
 	sta eah
 ;
 	txa             ;find out old sa
@@ -65,7 +72,15 @@ ld25	ldx sa          ;save sa in .x
 	sta eal
 	lda memuss+1
 	sta eah
-ld30	jsr loding      ;tell user loading
+ld30
+.ifdef JIFFY_LOAD
+	; KERNAL-022 (JIFFY/NOTAPE only): same 3 bytes as the jsr below. JT_LOD tells the user, then
+	; JT_GATE runs the fast body loop (jiffy LOAD) or falls back to ld40 (stock loop).
+	.import JT_LOD
+	jmp JT_LOD
+.else
+	jsr loding      ;tell user loading
+.endif
 ;
 ld40	lda #$fd        ;mask off timeout
 	and status

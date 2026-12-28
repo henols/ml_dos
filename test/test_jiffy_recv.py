@@ -153,6 +153,9 @@ class CPU:
                     self.nz(v)
                 else:
                     self.sbc(b1)
+            elif op == 0x91:                                    # sta (zp),y
+                ln = 2
+                self.wr((self.m[b1] | self.m[(b1 + 1) & 0xFF] << 8) + self.y & 0xFFFF, self.a)
             elif op in (0xA5, 0x85, 0xA6, 0x86, 0xC6, 0xE6):
                 ln = 2
                 a = b1

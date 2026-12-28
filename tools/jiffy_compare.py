@@ -33,7 +33,7 @@ SEGMENTS = [
     ("JIFFY_JSBANK", 0xFB51),  # JS_BANKSET
     ("JIFFY_RECV", 0xFBA6),    # JDISP, JR_ONE, JR_MORE, JT_RX
     ("JIFFY_STUB", 0xFC80),    # stock exits (no upstream counterpart; placed in free space)
-    ("JIFFY_ERR", 0xFD00),     # JE_RECOVER (KERNAL-024, new code; placed in free space)
+    ("JIFFY_ERR", 0xFD20),     # JE_RECOVER (KERNAL-024, new code; placed in free space)
 ]
 NO_REFERENCE = {"JIFFY_STUB", "JIFFY_ERR"}
 # New code in kernal/jiffy that is not part of the port, so upstream has nothing to compare it with

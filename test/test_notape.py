@@ -28,6 +28,7 @@ DETECT_SPLICES = [(0xED60, 0xED61), (0xED8E, 0xED91), (0xEE04, 0xEE05)]
 STUBS = ["tapeh", "zzz", "cste1", "cste2", "faf", "fah", "trd", "twrt", "rblk", "wblk", "jtp20",
          "read", "wrtn", "wrtz", "rd300", "cmpste", "incsal", "incr"]
 ACPTR_SPLICE = list(range(0xEE03, 0xEE06)) + list(range(0xEE18, 0xEE1B))   # KERNAL-020: dlabye jsr scatn -> jsr JD_RELEASE; acptr jsr clkhi -> jmp JDISP (make jiffy-config only)
+LOAD_SPLICE = list(range(0xF4F0, 0xF4F3)) + [0xF4E1, 0xF4E2]   # KERNAL-022: ld30 jsr loding -> jmp JT_LOD (make jiffy-config only)
 KEPT = [("rd300", 9), ("cmpste", 10), ("incsal", 7)]
 
 
@@ -98,7 +99,7 @@ class NoTape(unittest.TestCase):
         outside = [hex(ROM_START + i) for i in range(8192)
                    if a[i] != b[i] and not TAPE_START <= ROM_START + i <= TAPE_END
                    and not any(lo <= ROM_START + i <= hi for lo, hi in DETECT_SPLICES)
-                   and ROM_START + i not in ACPTR_SPLICE]
+                   and ROM_START + i not in ACPTR_SPLICE + LOAD_SPLICE]
         self.assertEqual(outside, [], "checksum byte and all code outside the tape area must match STOCK"
                          " (apart from the splices)")
 
