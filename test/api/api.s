@@ -198,8 +198,11 @@ start:
         LDAXY   0, 0, 0
         CALLK   $1A, PLOT, 0
 
-        ; jiffy clock
+        ; jiffy clock (SETTIM/RDTIM end with CLI: stop the CIA1 timer IRQ so no tick intervenes)
         sei
+        lda     #$7F
+        sta     $DC0D
+        lda     $DC0D
         LDAXY   1, 2, 3
         CALLK   $20, SETTIM, -1
         LDAXY   0, 0, 0
@@ -210,6 +213,8 @@ start:
         LDAXY   0, 0, 0
         CALLK   $25, UDTIM, -1
         EXPECT  $26, $A2, 2
+        lda     #$81
+        sta     $DC0D
         cli
 
         ; keyboard queue, STOP
@@ -269,7 +274,7 @@ start:
 
         ; ---- 3. IRQ through the RAM vector ------------------------------------------------
         lda     #0
-        ldx     #15
+        ldx     #79                     ; hcnt, h_a, h_x, h_y, h_p: 5 x 16 bytes
 @zc:    sta     hcnt,x
         dex
         bpl     @zc
