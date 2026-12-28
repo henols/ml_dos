@@ -239,6 +239,8 @@ The loop uses the whole chain `stop` -> `nstop` -> `clrch` when the STOP key is 
 
 The last data byte stays buffered in `bsour` and is flushed with EOI by `unlsn` -> `list1`.
 
+With `-D JIFFY_SEND` (KERNAL-021/023) these `ciout` calls reach the fast-send fork unchanged, so SAVE needs no hook of its own; see the SAVE section of [IEC_SEND.md](IEC_SEND.md). The only visible difference is that the fast path's scratch bytes `$0334-$033E` are not the caller's data if the source range covers them. A STOP in the loop still ends in `break` (`clsei`, A = 0, C = 1), which re-enables IRQs, and BASIC aborts the rest of the line with `?BREAK ERROR`.
+
 ## 5. Error handling
 
 `errorhandler.s` (`$F6ED`): `error1`-`error9` set A = 1..9 and join one tail. The tail pushes A, calls `clrch` (`UNLISTEN`/`UNTALK` through `nclrch`), prints "I/O ERROR #n" if `msgflg` bit 6 is set, pulls A and returns with **C=1** (`erexit`).
