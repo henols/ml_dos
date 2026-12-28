@@ -36,7 +36,8 @@ jiffy-config: all
 	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR kernal/kernal.s -o build/jiffy/kernal.o
 	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_detect.s -o build/jiffy/jiffy_detect.o
 	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_recv.s -o build/jiffy/jiffy_recv.o
-	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o
+	ca65 -g -I kernal/jiffy -I build/jiffy kernal/jiffy/jiffy_error.s -o build/jiffy/jiffy_error.o
+	cd build/jiffy && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o jiffy_error.o
 	cd build/jiffy && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
 		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
@@ -54,7 +55,8 @@ jiffy-send-config: all
 	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR -D JIFFY_SEND kernal/kernal.s -o build/jiffy-send/kernal.o
 	ca65 -g -D JIFFY_DETECT_LISTEN -I kernal/jiffy -I build/jiffy-send kernal/jiffy/jiffy_detect.s -o build/jiffy-send/jiffy_detect.o
 	ca65 -g -I kernal/jiffy -I build/jiffy-send kernal/jiffy/jiffy_recv.s -o build/jiffy-send/jiffy_recv.o
-	cd build/jiffy-send && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o
+	ca65 -g -I kernal/jiffy -I build/jiffy-send kernal/jiffy/jiffy_error.s -o build/jiffy-send/jiffy_error.o
+	cd build/jiffy-send && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o jiffy_error.o
 	cd build/jiffy-send && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
 		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
 	else \
@@ -71,6 +73,12 @@ jiffy-send-test: jiffy-send-config
 # SAVE through the fast send path (KERNAL-023). See docs/IEC_SEND.md.
 jiffy-save-test: jiffy-send-config
 	python3 test/test_jiffy_save_vice.py
+
+# Recovery after a failed fast transfer (KERNAL-024). See docs/ERROR_RECOVERY.md.
+jiffy-error-test: jiffy-config jiffy-send-config
+	python3 test/test_jiffy_recv.py
+	python3 test/test_jiffy_send.py
+	python3 test/test_jiffy_fault_vice.py
 
 # ROM space budget: occupancy report plus overflow, gap and entry point checks (KERNAL-014).
 # See docs/ROM_BUDGET.md. ROM_BUDGET_ARGS=--analyze adds unused/duplicate findings.
@@ -202,6 +210,6 @@ api-test: all jiffy-config jiffy-send-config
 	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 
-.PHONY: api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt

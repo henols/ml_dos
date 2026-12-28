@@ -21,7 +21,8 @@ final byte and UNLISTEN flush use the same path. The EOI marker is added by `JS_
 
 ## Timeout
 Upstream `JS_WAIT` spins forever. `JS_ENTRY` first waits up to ~1 s for the drive to release DATA;
-on expiry it jumps to stock `frmerr` (ST = 3, lines released, IRQs enabled). Timing from sync
+on expiry it ends in `JE_RECOVER` (ST = 1 write timeout, lines released, IRQs enabled, pending
+byte dropped, fast mode cleared; see `docs/ERROR_RECOVERY.md`). Timing from sync
 edge to slot 4 is untouched (`tools/jiffy_compare.py` still matches upstream).
 
 ## Gating
