@@ -19,6 +19,9 @@ STX = 0x02
 API = 0x02
 CMD_MEM_GET = 0x01
 CMD_MEM_SET = 0x02
+CMD_CHECKPOINT_GET = 0x11
+CMD_CHECKPOINT_SET = 0x12
+CMD_REGISTERS_GET = 0x31
 CMD_EXIT = 0xAA      # leave the monitor: resume emulation
 CMD_QUIT = 0xBB      # quit VICE
 EVENT_ID = 0xFFFFFFFF
@@ -77,7 +80,8 @@ class Vice:
         self._rid = 0
         self._buf = b""
         self.s = None
-        self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT,
+        out = open(log, "ab") if log else subprocess.DEVNULL
+        self.proc = subprocess.Popen(args, stdout=out, stderr=subprocess.STDOUT,
                                      start_new_session=True)
         LIVE.add(self)
         try:
@@ -151,6 +155,22 @@ class Vice:
         body = self.request(CMD_MEM_GET, struct.pack("<BHHBH", 0, a0, a1, 0, 0))
         n = struct.unpack("<H", body[0:2])[0]
         return body[2:2 + n]
+
+    def count_exec(self, addr, end=None):
+        """Counting (non-stopping) execute checkpoint at addr..end: returns its number.
+
+        Read the hit count with hits(). Counting never stops the CPU, so cycle-exact
+        transfer loops are not disturbed.
+        """
+        end = addr if end is None else end
+        body = struct.pack("<HHBBBBB", addr, end, 0, 1, 0x04, 0, 0)
+        info = self.request(CMD_CHECKPOINT_SET, body)
+        return struct.unpack("<I", info[0:4])[0]
+
+    def hits(self, number):
+        """Hit count of a checkpoint made by count_exec()."""
+        info = self.request(CMD_CHECKPOINT_GET, struct.pack("<I", number))
+        return struct.unpack("<I", info[13:17])[0]
 
     def g(self, a):
         return self.memget(a, a)[0]

@@ -19,7 +19,7 @@ copy() { # copy SRC [DESTNAME]
 	mkdir -p "$out/$(dirname "${2:-$1}" | sed "s#^$b/*##")" 2>/dev/null
 	cp "$1" "$out/$(echo "${2:-$1}" | sed "s#^$b/*##")"
 }
-for f in tool-versions.txt ci/report.md ci/report.json baseline/hashes.txt baseline/memory-map.txt \
+for f in tool-versions.txt ci/report.md ci/report.json compat/report.md compat/report.json baseline/hashes.txt baseline/memory-map.txt \
 	baseline/rom.map baseline/rom.sym dolffydos-baseline/summary.txt dolffydos-baseline/build.txt \
 	dolffydos-baseline/regress-pal.txt dolffydos-baseline/regress-ntsc.txt \
 	dolffydos-baseline/throughput.txt dolffydos-baseline/throughput.csv \

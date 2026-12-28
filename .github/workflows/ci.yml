@@ -173,6 +173,9 @@ jobs:
       - id: dolffydos_baseline
         run: make dolffydos-baseline
         continue-on-error: true
+      - name: Compatibility matrix (KERNAL-026; informational, not part of the gate)
+        run: make compat-test
+        continue-on-error: true
       - name: Gate
         if: always()
         shell: bash

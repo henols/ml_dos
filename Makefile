@@ -142,6 +142,11 @@ iec-trace: jiffy-config
 	python3 tools/iec_trace.py capture --kernal $(TRACE_KERNAL) $(TRACE_ARGS) -o build/trace/trace.jsonl
 	python3 tools/iec_decode.py decode build/trace/trace.jsonl -o build/trace/trace.json
 
+# KERNAL-026 compatibility matrix (data, system, protocol cells x stock/JiffyDOS drive x PAL/NTSC).
+# ~25 min. COMPAT_ARGS e.g. "--only Protocol" or "--require-jiffy". Report: build/compat/report.md.
+compat-test: jiffy-send-config
+	python3 test/compat_matrix.py $(COMPAT_ARGS)
+
 harness-test:
 	python3 test/test_harness.py -v
 	python3 test/test_jiffy_compare.py -v
@@ -212,6 +217,6 @@ api-test: all jiffy-config jiffy-send-config
 	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 
-.PHONY: jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
