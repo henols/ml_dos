@@ -22,7 +22,7 @@ def _c1541(*args):
     if not config.C1541:
         raise DiskError("c1541 not found (set C1541)")
     try:
-        return subprocess.run([config.C1541, *args], capture_output=True, text=True,
+        return subprocess.run([config.C1541, *args], capture_output=True, text=True, errors="replace",
                               timeout=CMD_TIMEOUT)
     except subprocess.TimeoutExpired:
         raise TimeoutError(f"c1541 {' '.join(args[:3])} timed out after {CMD_TIMEOUT}s")
