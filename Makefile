@@ -68,6 +68,10 @@ jiffy-send-test: jiffy-send-config
 	python3 test/test_jiffy_send.py
 	python3 test/test_jiffy_send_vice.py
 
+# SAVE through the fast send path (KERNAL-023). See docs/IEC_SEND.md.
+jiffy-save-test: jiffy-send-config
+	python3 test/test_jiffy_save_vice.py
+
 # ROM space budget: occupancy report plus overflow, gap and entry point checks (KERNAL-014).
 # See docs/ROM_BUDGET.md. ROM_BUDGET_ARGS=--analyze adds unused/duplicate findings.
 ROM_BUDGET_ARGS ?=

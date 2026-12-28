@@ -40,3 +40,18 @@ need `JIFFY_DRIVE_ROM` and are SKIPPED, never PASS, without it).
 (`-D JIFFY_DETECT -D JIFFY_ACPTR -D JIFFY_SEND`). The send segments (`JIFFY_ENTRY`, `JIFFY_PREP`,
 `JIFFY_JSBANK`, `JIFFY_GATE`, `JIFFY_TAB`) float after `JIFFY_DETECT`; `JIFFY_TX` is pinned at `$FB00` so
 the cycle-critical burst stays inside one page. `JS_SLOW` shares `JIFFY_STUB` with the receive and detect stubs.
+
+## SAVE (KERNAL-023)
+
+SAVE uses the accelerated `ciout` from the fast-send build unchanged: `kernal/save.s` is not
+modified, so the entry point, start/exclusive-end handling, PRG header, open/close, final-byte
+EOI and RUN/STOP behaviour are those of the stock `nsave`. The header and payload go through
+`ciout` → `isour` → fast send when armed; ATN command bytes use the stock path.
+
+A separate optimized SAVE loop was evaluated and not added: the per-byte cost is dominated by the
+bit transfer in `JS_TX`, not by the `nsave` loop, and the ROM budget is better kept free.
+
+`make jiffy-save-test` checks (against VICE with a true 1541, and a JiffyDOS drive when
+`JIFFY_DRIVE_ROM` is set, otherwise SKIPPED): PRG header, byte-exact payload, lengths
+0/1/2/255/256/257/512, exclusive end, differential equality with the STOCK KERNAL, and RUN/STOP
+interrupting a long SAVE followed by running IRQs, a clear CIOUT buffer and a working next SAVE.
