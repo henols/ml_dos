@@ -38,7 +38,14 @@ command byte.
   it shows as a timeout at the next wait.
 * `kernal/jiffy/jiffy_load.s` (`JT_GATE`, the fast LOAD body from KERNAL-016) is not linked into any
   ROM yet; LOAD uses ACPTR, and so `JR_WAIT`. When `JT_GATE` is linked it must wait for CLK high with a
-  time limit before each `JT_RX` and end in `JE_RECOVER` with A = 2, as `JR_WAIT` does.
+  time limit before each `JT_RX` and end in `JE_RECOVER` with A = 2, as `JR_WAIT` does. Until then the
+  LOAD body loop is the one fast path without a bound (follow-up KERNAL-024b, after KERNAL-022 / PR #34).
+  Checklist for that follow-up:
+  * put the wait outside the cycle-critical `JT_RX` window and keep `JT_RX` bytes identical
+    (`make jiffy-port jiffy-timing` must pass);
+  * if ROM space is short, share one parameterised wait with `JR_WAIT` instead of copying it;
+  * keep the data already stored; `EAL`/`EAH` point after the last good byte;
+  * test: LOAD with the drive removed returns ST = 2, the bus is idle, and the next LOAD works.
 * `iecstate.s` (KERNAL-017) is not wired in, so `JE_RECOVER` does not clear it. Do that when it is wired.
 
 ## Tests
