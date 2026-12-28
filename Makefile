@@ -123,6 +123,16 @@ iec-test:
 recv-test: jiffy-config
 	python3 test/jiffy_recv_test.py --kernal build/jiffy/kernal.bin
 
+# KERNAL-027: optional IEC protocol trace (off by default, not part of CI). Needs x64sc; exits 2
+# (SKIPPED) without it. Output: build/trace/<name>.jsonl and .json. See docs/PROTOCOL_TRACE.md.
+TRACE_KERNAL ?= build/jiffy/kernal.bin
+# TRACE_ARGS example: --drive --disk test.d64 --keys 'load"*",8\\n' (with a JiffyDOS drive: --drive-rom <file>)
+TRACE_ARGS ?=
+iec-trace: jiffy-config
+	mkdir -p build/trace
+	python3 tools/iec_trace.py capture --kernal $(TRACE_KERNAL) $(TRACE_ARGS) -o build/trace/trace.jsonl
+	python3 tools/iec_decode.py decode build/trace/trace.jsonl -o build/trace/trace.json
+
 harness-test:
 	python3 test/test_harness.py -v
 	python3 test/test_jiffy_compare.py -v
@@ -135,6 +145,7 @@ harness-test:
 	python3 test/test_jiffy_timing.py
 	python3 test/test_jiffy_recv.py
 	python3 test/test_kernal_api.py
+	python3 test/test_iec_trace.py
 
 # KERNAL-016: assemble the ca65 JiffyDOS port at the upstream addresses and compare it with the
 # ACME build of the pinned DolffyDOS (see docs/JIFFY_PROVENANCE.md). Not part of the ROM image.
@@ -191,6 +202,6 @@ api-test: all jiffy-config jiffy-send-config
 	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 
-.PHONY: api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
