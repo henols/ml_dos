@@ -13,7 +13,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import config, disk, ram, scenario as sc  # noqa: E402
-from harness.vice import Vice  # noqa: E402
+from harness.vice import Vice, ViceError  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KERNAL = os.path.join(ROOT, "build", "jiffy-send", "kernal.bin")
@@ -36,10 +36,37 @@ def labels():
     return out
 
 
+INFRA_RETRIES = 2
+
+
+def _retry_infra(fn):
+    """Re-run a test when the emulator process itself died (monitor closed, broken pipe).
+
+    A VICE crash on an overloaded host is not a KERNAL result. Assertion failures are never retried.
+    """
+    import functools
+
+    @functools.wraps(fn)
+    def run(self, *a, **kw):
+        for attempt in range(INFRA_RETRIES + 1):
+            try:
+                return fn(self, *a, **kw)
+            except (ViceError, BrokenPipeError, ConnectionError):
+                if attempt == INFRA_RETRIES:
+                    raise
+    return run
+
+
 class Cell:
     """Mixin: concrete subclasses set DRIVE ('stock' or 'jiffy') and optionally VIDEO."""
     DRIVE = "stock"
     VIDEO = "pal"
+
+    def __init_subclass__(cls, **kw):
+        super().__init_subclass__(**kw)
+        for name, fn in list(vars(cls).items()):
+            if name.startswith("test_") and callable(fn):
+                setattr(cls, name, _retry_infra(fn))
 
     def setUp(self):
         if self.DRIVE == "jiffy" and not os.path.isfile(JIFFY_ROM):

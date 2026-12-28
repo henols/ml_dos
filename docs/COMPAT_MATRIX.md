@@ -33,3 +33,9 @@ ROM are **SKIPPED**, never PASS.
   cell is skipped for the JiffyDOS drive.
 * Stock KERNAL quirks recorded, not bugs: LOAD of a zero-byte PRG never returns to READY; LOAD
   ending above `$A000` reports `?OUT OF MEMORY` after the data has been stored.
+
+## Harness robustness
+
+`run_command` only accepts `READY.` that follows the echoed command, so a stale prompt cannot end a
+LOAD early. A test is re-run (up to twice) when the VICE process itself dies (monitor closed, broken
+pipe), which happens on heavily loaded hosts; assertion failures are never retried.

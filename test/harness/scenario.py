@@ -91,7 +91,11 @@ def run_command(v, line, budget=60, unit=1.0):
     while time.time() < deadline:
         v.free_run(unit)
         text = v.screen_text()
-        if "READY." in text.split("\n", 1)[-1] or text.count("READY.") and "READY." in text:
+        lines = [l.strip().upper() for l in text.split("\n")]
+        head = line.strip().upper()[:20]
+        echo = [i for i, l in enumerate(lines) if l.startswith(head)]
+        # READY. only counts when it follows the echoed command (an old prompt must not match)
+        if echo and "READY." in lines[echo[-1] + 1:]:
             return text
     raise TimeoutError("READY. not seen after: " + line)
 
