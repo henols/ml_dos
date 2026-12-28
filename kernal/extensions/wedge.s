@@ -33,7 +33,6 @@ wedge_stop   = $FFE1
 wedge_linprt = $BDCD    ; BASIC: print unsigned integer, A = high, X = low
 wedge_error  = $A437    ; BASIC: error number in X
 wedge_ret    = $A485    ; return address - 1 of "jsr inlin" in nmain (basic/code1.s)
-wedge_jflag  = $9E      ; JiffyDOS flag byte (kernal/jiffy/jiffy_vars.inc), bit 7 = fast device
 wedge_dev    = $0313    ; default device, 0 = 8
 wedge_buf    = $0200
 wedge_pos    = $FB      ; start of the argument in the buffer
@@ -197,8 +196,6 @@ wedge_dir:
         jsr wedge_talk
         lda #$60
         jsr wedge_tksa
-        asl wedge_jflag     ; standard-speed receive: the fast path is for LOAD
-        lsr wedge_jflag
         jsr wedge_acptr     ; load address
         jsr wedge_acptr
 wedge_l1:

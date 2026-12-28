@@ -56,7 +56,16 @@ class Wedge(unittest.TestCase):
     @need
     def test_directory(self):
         if isinstance(self, WedgeJiffyDrive):
-            self.skipTest("KNOWN LIMITATION: @$ against a JiffyDOS drive not working (docs/DOS_WEDGE.md): SKIPPED")
+            # Known pre-existing defect (docs/COMPAT_MATRIX.md): the jiffy KERNAL loses a byte on
+            # CHRIN/GET# style reads from a JiffyDOS drive. Report EXPECTED FAIL, not PASS.
+            try:
+                self._directory()
+            except AssertionError:
+                raise unittest.SkipTest("EXPECTED FAIL: JiffyDOS-drive byte-loss defect (COMPAT_MATRIX.md)")
+            self.fail("JiffyDOS-drive directory now works: remove the known-defect guard")
+        self._directory()
+
+    def _directory(self):
         scr = self.with_vice(lambda v: run(v, "@$"))
         self.assertIn("WEDGEDISK", scr.upper())
         self.assertIn("BLOCKS FREE", scr.upper())

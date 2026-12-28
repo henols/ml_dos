@@ -23,7 +23,7 @@ pass through unchanged. `tools/wedge-check.py` verifies the hard-coded stock add
 Absent device: `?DEVICE NOT PRESENT`.
 
 ## Known limitation
-`@$` against a JiffyDOS drive is not working (fast-receive byte handling); the test is SKIPPED.
+`@$` against a JiffyDOS drive fails because of the pre-existing defect in docs/COMPAT_MATRIX.md (the jiffy KERNAL loses a byte on non-LOAD receives from a JiffyDOS drive). The test reports it as EXPECTED FAIL and turns into a FAIL once that defect is fixed.
 Status, commands and device selection work on both drive types.
 
 ## Memory/ROM
