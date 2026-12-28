@@ -56,7 +56,14 @@ ld25	ldx sa          ;save sa in .x
 	lsr a
 	lsr a
 	bcs ld90        ;file not found...
+.ifdef JIFFY_LOAD
+	; KERNAL-022 (JIFFY/NOTAPE only): same 3 bytes as the jsr below. JT_HDR2 reads the high byte
+	; and reports FILE NOT FOUND when no drive talked (see jiffy_load.s).
+	.import JT_HDR2
+	jsr JT_HDR2
+.else
 	jsr acptr
+.endif
 	sta eah
 ;
 	txa             ;find out old sa

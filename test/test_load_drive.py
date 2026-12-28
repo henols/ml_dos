@@ -29,6 +29,14 @@ from harness.vice import Vice  # noqa: E402
 WIN_LO, WIN_HI = 0x0800, 0x1000      # relocated and directory loads land here
 WIN2_LO, WIN2_HI = 0x4000, 0x5800    # absolute loads land here
 MARK = 0xEE
+# Compared fields that are not defined behaviour for a case. The end pointer after a missing
+# file is whatever the failed header read left in EAL/EAH. A one-byte file has no usable load
+# address: the stock KERNAL loads to $0001 (the CPU port) from timeout garbage, so only the
+# absence of a hang (the snapshot is taken at READY) is required.
+IGNORE = {
+    "missing": ("end",),
+    "short-header": ("st", "end", "basic", "low", "high"),
+}
 
 
 def make_image(path):
@@ -70,8 +78,11 @@ def run_cases(kernal, img, drive_rom, run_s, cases):
             v.erase(WIN_LO + 4, WIN_HI, MARK)   # keep the BASIC link chain at $0800 intact
             v.erase(WIN2_LO, WIN2_HI, MARK)
             v.memset(0x90, b"\x00")
-            v.type_line(cmd)
-            v.free_run(run_s)
+            for i, line in enumerate([cmd] if isinstance(cmd, str) else cmd):
+                if i:
+                    v.wait_ready()
+                v.type_line(line)
+                v.free_run(run_s)
             v.resume()
             out[name] = snapshot(v)
     return out
@@ -110,8 +121,10 @@ def main(argv=None):
             ("empty", 'LOAD"EMPTY",8,1', None),
             ("short-header", 'LOAD"SHORT",8,1', None),
             ("missing", 'LOAD"NOFILE",8,1', None),
-            ("verify-match", 'LOAD"T",8,1:VERIFY"T",8,1', None),
-            ("verify-mismatch", 'LOAD"T",8,1:POKE16400,(PEEK(16400)+1)AND255:VERIFY"T",8,1', None),
+            # A LOAD in direct mode ends the line, so each statement is its own line.
+            ("verify-match", ['LOAD"T",8,1', 'VERIFY"T",8,1'], None),
+            ("verify-mismatch", ['LOAD"T",8,1', 'POKE16400,(PEEK(16400)+1)AND255',
+                                 'VERIFY"T",8,1'], None),
         ]
         # The reference is the stock KERNAL with the same JiffyDOS drive, so only the
         # KERNAL's LOAD differs (the drive's own DOS answers differ from a stock 1541).
@@ -137,7 +150,7 @@ def main(argv=None):
     failed = False
     for name, _, _ in cases:
         r, g = ref[name], got[name]
-        problems = [k for k in r if r[k] != g[k]]
+        problems = [k for k in r if r[k] != g[k] and k not in IGNORE.get(name, ())]
         if name in expect:
             win, off, data = expect[name]
             if g[win][off:off + len(data)] != data:

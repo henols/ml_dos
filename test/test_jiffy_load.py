@@ -21,9 +21,10 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_jiffy_recv import CPU, Bus, ROOT, STATUS, JFLAG, JT_TERM  # noqa: E402
 
-STOCK = {"ld40": 0xF4F3, "ld64": 0xF524, "ld_done": 0xF528, "loding": 0xF5D2}
+STOCK = {"ld40": 0xF4F3, "ld64": 0xF524, "ld_done": 0xF528, "loding": 0xF5D2,
+         "acptr": 0xEE13, "csberr": 0xEDB2, "ld90": 0xF530}
 VERCK, EAL, EAH = 0x93, 0xAE, 0xAF
-FAKE_BANKSET, FAKE_RX = 0xFB00, 0xFB10
+FAKE_BANKSET, FAKE_RX = 0xFD00, 0xFD10
 
 
 def build():
@@ -52,7 +53,7 @@ def build():
     return open(binf, "rb").read(), syms
 
 
-def run_load(code, S, data, start=0x0801, jflag=0x80, verck=0, entry="JT_GATE", last_term=0x40, stall_after=None):
+def run_load(code, S, data, start=0x0801, jflag=0x80, verck=0, entry="JT_GATE", last_term=0x40, stall_after=None, status=0):
     """Run the LOAD body feeding `data` through the fake JT_RX; EOI is signalled with the last byte."""
     bus = Bus([0] * 4)
     traps = {a: k for k, a in STOCK.items()}
@@ -60,7 +61,7 @@ def run_load(code, S, data, start=0x0801, jflag=0x80, verck=0, entry="JT_GATE", 
     cpu = CPU(code, 0xF900, traps, bus)
     cpu.m[JFLAG], cpu.m[VERCK] = jflag, verck
     cpu.m[EAL], cpu.m[EAH] = start & 0xFF, start >> 8
-    cpu.m[STATUS] = 0
+    cpu.m[STATUS] = status
     cpu.i = 0
     pc, queue, log = S[entry], list(data), []
     while True:
@@ -86,6 +87,11 @@ def main():
     cpu, log, _ = run_load(code, S, [], jflag=0x00, entry="JT_LOD")
     # `jsr loding` is stubbed by the trap: it returns to JT_LOD, which then reaches ld40
     assert log[0] == "loding" and log[-1] == "ld40", "JT_LOD must call loding then gate: %s" % log
+    checks += 1
+
+    # --- EOI already seen in the header (empty file): stock body, fast mode forgotten ----------------
+    cpu, log, _ = run_load(code, S, [], entry="JT_LOD", status=0x40)
+    assert log[-1] == "ld40" and "rx" not in log and not cpu.m[JFLAG] & 0x80, log
     checks += 1
 
     # --- fallbacks: not jiffy, VERIFY -> stock body untouched ------------------------------------

@@ -8,7 +8,7 @@
         .include "stock_syms.inc"
 
         .import JD_BANKSET, JT_RX
-        .export JT_GATE, JT_GSTK, JT_LOD
+        .export JT_GATE, JT_GSTK, JT_LOD, JT_HDR2
 
 ; -----------------------------------------------------------------------------
 ; JT_GATE - fast LOAD body (entered instead of the stock body at ld40)
@@ -67,7 +67,66 @@ JT_GSTK:
         .segment "JIFFY_STUB"
 JT_LOD:
         jsr loding
+        lda STATUS
+        and #$40
+        bne JT_STK2          ; EOI already seen in the header: no body, let the stock loop end it
         jmp JT_GATE
+
+; -----------------------------------------------------------------------------
+; JT_HDR2 - read the load address high byte; FILE NOT FOUND when no drive talked (KERNAL-022)
+; PORT: not in upstream. A missing file leaves the talker idle with every bus line released. The
+;       stock ACPTR times out on that (ST $42, FILE NOT FOUND). The fast receive has no timed
+;       window to tell it from data: it decodes the idle bus as $FF with a "more" terminal, so a
+;       missing file would read as load address $FFFF and then load $FF bytes without end.
+;       A load address of $FFFF is not a usable PRG, so it is taken as "no file".
+; CONTRACT
+;   Entry:    jsr from load.s (replaces the second `jsr acptr`); EAL holds the low byte; X = old SA
+;             (preserved).
+;   Exit:     normal: rts with A = high byte (C and flags as acptr). EAL=EAH=$FF on a JiffyDOS
+;             device: return address dropped, bus released with ST = $42 (csberr) and control
+;             passes to ld90 (FILE NOT FOUND).
+;   Clobbers: A (as acptr).
+; -----------------------------------------------------------------------------
+JT_HDR2:
+        lda STATUS
+        and #$40
+        beq JH_FAST
+        pla
+        pla                  ; EOI on the first header byte: a one-byte file, no load address.
+        lda #$00             ; Nothing follows, so end the load here (ST keeps EOI, EAH = 0)
+        sta EAH              ; instead of reading an idle bus as data.
+        jmp ld_done
+JH_FAST:
+        jsr acptr
+        bit JFLAG
+        bpl JH_OK            ; stock drive: acptr already timed out the stock way
+        cmp #$ff
+        bne JH_OK
+        pha
+        lda EAL
+        cmp #$ff
+        bne JH_POP
+        pla
+        pla
+        pla                  ; drop the return into nload
+        lda #$42             ; EOI + read timeout, as the stock ACPTR leaves for a missing file
+        jsr csberr           ; release the bus, forget the JiffyDOS capability
+        jmp ld90
+JH_POP:
+        pla
+JH_OK:
+        rts
+
+; JT_STK2 - drop the fast mode so the stock loop and ACPTR run the rest (KERNAL-022)
+; PORT: not in upstream. After an EOI in the header (empty file) the drive has nothing more to send;
+;       the stock loop ends the load exactly as stock does, where the fast receive would decode the
+;       idle bus as $FF bytes.
+; Clobbers: A.
+JT_STK2:
+        lda JFLAG
+        and #$7f
+        sta JFLAG
+        jmp ld40
 
 ; -----------------------------------------------------------------------------
 ; JL_WAIT - bounded wait for the drive's ready edge, then JT_RX (KERNAL-022)

@@ -36,13 +36,17 @@ binary-identical to 901227-03.
 
 ## Drive-level results (JiffyDOS 1541 drive ROM, VICE x64sc, `test/test_load_drive.py`)
 Run against the JIFFY build with the JiffyDOS drive ROM, compared with the stock KERNAL on the same drive.
-- PASS: absolute (`,8,1`), relocated (`,8`), directory, page-crossing, VERIFY match.
-- FAIL (open defects, not hidden):
-  - empty and short-header files: end pointer / STATUS differ from stock;
-  - missing file: the fast receive decodes an idle bus as data, so LOAD never reports FILE NOT FOUND
-    (stock: ST=$42). Pre-existing KERNAL-020 behaviour is also different from stock here.
-  - VERIFY mismatch is not flagged: VERIFY through the fast receive path needs fixing.
-  Attempt to read the header over the stock protocol broke every case (drive expects a fast header), so it was reverted.
+- PASS (9/9): absolute (`,8,1`), relocated (`,8`), directory, page-crossing, empty, short-header, missing,
+  VERIFY match, VERIFY mismatch (ST=$50).
+- Empty file: EOI on the header makes `JT_LOD` drop the fast mode (clear JFLAG bit 7) and run the stock body;
+  end pointer and ST match stock (ST=$40).
+- Missing file: the fast receive decodes an idle bus as `$FF`. `JT_HDR2` (replaces the second header
+  `jsr acptr`) treats a load address of `$FFFF` from a JiffyDOS device as "no file": ST=$42, FILE NOT FOUND.
+  A real file with load address `$FFFF` is not loadable on this path. The end pointer after the error is
+  not compared (undefined for stock too).
+- Short header (one byte): EOI on the first header byte ends the load at once. The stock KERNAL here
+  loads from timeout garbage, so only "returns to READY, no hang" is required, not stock's ST/memory.
+- Header bytes go over the fast protocol (the drive expects it); reading them with stock ACPTR breaks every case.
 
 ## Throughput (iec_test, 16 KB file, 400M cycles)
 | KERNAL | drive ROM | LOAD | SAVE |
