@@ -34,9 +34,25 @@ binary-identical to 901227-03.
 - Stock-drive fallback: `test/regress.py --kernal build/jiffy/kernal.bin` PASS (LOAD/SAVE byte-exact).
 - `test_notape.py`: JIFFY ROM differs from STOCK only in TAPE area, JIFFYROM and the ACPTR/LOAD splices.
 
-## Not verified (needs a JiffyDOS drive ROM, `JIFFY_DRIVE_ROM`, unavailable in this environment)
-- End-to-end LOAD against a JiffyDOS-capable 1541: relocated, absolute, directory, empty and malformed
-  files, and VERIFY through the real drive. Reported SKIPPED, not PASS.
-- **Throughput: not measured.** No fast-vs-stock figure is claimed. Run
-  `test/baseline_throughput.py` with `JIFFY_DRIVE_ROM` set on both ROMs to record it here.
+## Drive-level results (JiffyDOS 1541 drive ROM, VICE x64sc, `test/test_load_drive.py`)
+Run against the JIFFY build with the JiffyDOS drive ROM, compared with the stock KERNAL on the same drive.
+- PASS: absolute (`,8,1`), relocated (`,8`), directory, page-crossing, VERIFY match.
+- FAIL (open defects, not hidden):
+  - empty and short-header files: end pointer / STATUS differ from stock;
+  - missing file: the fast receive decodes an idle bus as data, so LOAD never reports FILE NOT FOUND
+    (stock: ST=$42). Pre-existing KERNAL-020 behaviour is also different from stock here.
+  - VERIFY mismatch is not flagged: VERIFY through the fast receive path needs fixing.
+  Attempt to read the header over the stock protocol broke every case (drive expects a fast header), so it was reverted.
+
+## Throughput (iec_test, 16 KB file, 400M cycles)
+| KERNAL | drive ROM | LOAD | SAVE |
+|---|---|---|---|
+| stock | stock 1541 | 34.1 s | 39.8 s |
+| JIFFY | stock 1541 | 34.1 s | 40.1 s |
+| JIFFY | JiffyDOS | 8.3 s | 26.9 s |
+| stock | JiffyDOS | 27.7 s | 27.1 s |
+
+LOAD is about 4.1x faster than stock with both JIFFY KERNAL and JiffyDOS drive.
+
+## Not verified
 - JiffyDOS block LOAD: not evaluated in code; DolffyDOS has no block mode (VT-08).
