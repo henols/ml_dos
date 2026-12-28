@@ -39,3 +39,7 @@ ROM are **SKIPPED**, never PASS.
 `run_command` only accepts `READY.` that follows the echoed command, so a stale prompt cannot end a
 LOAD early. A test is re-run (up to twice) when the VICE process itself dies (monitor closed, broken
 pipe), which happens on heavily loaded hosts; assertion failures are never retried.
+
+`load_at` lets the machine run half a second after `READY.` before it reads the end pointer
+(`$AE/$AF`). Sampled immediately, the pointer was stale in about 1 of 100 loads with the jiffy-send KERNAL (not seen in 40 loads of the stock KERNAL),
+while the loaded data was always intact and the pointer was correct a moment later.

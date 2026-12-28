@@ -103,6 +103,7 @@ def run_command(v, line, budget=60, unit=1.0):
 def load_at(v, name, addr_ok=None, dev=8, secondary=1, budget=60):
     """LOAD"name",dev,secondary. Returns (screen text, end pointer from $AE/$AF)."""
     text = run_command(v, f'LOAD"{name}",{dev},{secondary}', budget=budget)
+    v.free_run(0.5)   # $AE/$AF is occasionally still stale right after READY.; it settles within a frame or so
     end = v.g(0xAE) | (v.g(0xAF) << 8)
     return text, end
 

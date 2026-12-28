@@ -68,6 +68,18 @@ class Cell:
             if name.startswith("test_") and callable(fn):
                 setattr(cls, name, _retry_infra(fn))
 
+    @contextlib.contextmanager
+    def subTest(self, *a, **kw):
+        """unittest's subTest swallows every exception; let a dead VICE reach _retry_infra instead."""
+        infra = []
+        with super().subTest(*a, **kw):
+            try:
+                yield
+            except (ViceError, BrokenPipeError, ConnectionError) as e:
+                infra.append(e)
+        if infra:
+            raise infra[0]
+
     def setUp(self):
         if self.DRIVE == "jiffy" and not os.path.isfile(JIFFY_ROM):
             self.skipTest("JIFFY_DRIVE_ROM not set: SKIPPED")
