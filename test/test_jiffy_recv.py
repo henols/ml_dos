@@ -43,11 +43,13 @@ def build():
         f.write('MEMORY { M: start=$F900, size=$0700, file="%s", fill=yes, fillval=$00; }\nSEGMENTS {\n' % binf)
         for seg, addr in cfg_seg:
             f.write(f"  {seg}: load=M, type=ro, start={addr};\n")
-        f.write("}\n")
+        f.write("  JIFFY_ERR: load=M, type=ro, start=$FE00;\n}\n")
     obj, lbl = os.path.join(d, "t.o"), os.path.join(d, "t.lbl")
+    eobj = os.path.join(d, "e.o")
     src = os.path.join(ROOT, "kernal", "jiffy")
     subprocess.check_call(["ca65", "-I", src, "-I", d, os.path.join(src, "jiffy_recv.s"), "-o", obj])
-    subprocess.check_call(["ld65", "-C", cfg, "-Ln", lbl, obj])
+    subprocess.check_call(["ca65", "-I", src, "-I", d, os.path.join(src, "jiffy_error.s"), "-o", eobj])
+    subprocess.check_call(["ld65", "-C", cfg, "-Ln", lbl, obj, eobj])
     syms = {}
     for ln in open(lbl):
         p = ln.split()
@@ -306,6 +308,7 @@ def main():
     bus = Bus([0] * 4, ready=False)
     bus.written = 0
     cpu = fresh(code, S, bus)
+    cpu.m[0x94], cpu.m[0xA3] = 0x80, 0x80     # a byte pending in CIOUT and an EOI flag
     sp0 = cpu.sp
     hit, pc = cpu.run(S["JDISP"], limit=3_000_000)
     assert hit == "csberr", "timeout must end in stock csberr, got %s" % hit
@@ -314,6 +317,7 @@ def main():
     assert cpu.sp == sp0, "stack must be unwound to ACPTR's caller (sp %02x != %02x)" % (cpu.sp, sp0)
     assert cpu.m[0x100 + cpu.sp + 1] == 0x33 and cpu.m[0x100 + cpu.sp + 2] == 0x12
     assert all(w & 3 == 0 for w in bus.writes), "VIC bank changed on timeout"
+    assert cpu.m[0x94] & 0x80 == 0 and cpu.m[0xA3] == 0, "recovery must drop the pending byte and EOI flag"
     checks += 5
 
     print("jiffy recv: %d check groups passed (256 values x 4 banks, EOI, timeout, flag clear)" % checks)

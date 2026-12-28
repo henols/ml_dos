@@ -10,6 +10,7 @@
         .ifndef JIFFY_SEND
         .include "stock_syms.inc"
         .endif
+        .import JE_RECOVER
 
 
 ; -----------------------------------------------------------------------------
@@ -21,8 +22,8 @@
 ;   Exit:     not armed, or ATN asserted (command byte): jmp JS_GATE, which sends the byte on
 ;             the stock engine. Armed, ATN released: waits for the drive to release DATA
 ;             (about 1 s at most), then jmp JS_GATE, which fast-sends. If DATA is still
-;             asserted after that, jmp frmerr: ST = 3 (timeout), lines released, IRQs enabled,
-;             as for any other stock serial timeout.
+;             asserted after that, jmp JE_RECOVER: ST = 1 (write timeout), lines released, IRQs
+;             enabled, pending byte dropped, JFLAG bit 7 cleared (KERNAL-024).
 ;   Preserves X, Y. Clobbers A.
 ; -----------------------------------------------------------------------------
         .segment "JIFFY_ENTRY"
@@ -48,4 +49,5 @@ JS_BUSY:
         bne JS_WT
         dec JS_S1
         bne JS_WT
-        jmp frmerr           ; timeout
+        lda #$01             ; ST = 1 write timeout
+        jmp JE_RECOVER       ; KERNAL-024: release the bus, drop the pending byte

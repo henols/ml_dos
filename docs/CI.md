@@ -31,3 +31,5 @@ ROM is deleted (the guard hashes it), and the delete step runs last. The guard l
   (check, cross or `-`) and contain `jiffy`. If upstream changes its output, a supplied ROM
   with no recognizable passing line is a FAIL, not a pass.
 - `ci.yml` could not be validated with a YAML parser or actionlint in the build sandbox.
+
+`make jiffy-error-test` (KERNAL-024) runs in the `jiffydos` job next to `recv-test`: host tests of the bounded waits and a VICE test that a failed fast transfer leaves the bus idle and the next SAVE byte-exact. It needs no drive ROM; the JiffyDOS-drive fault injection stays SKIPPED without `JIFFY_DRIVE_ROM`.

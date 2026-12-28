@@ -11,6 +11,7 @@
         .export JD_BANKSET, JDISP, JR_ONE, JR_MORE, JT_RX, JD_ACPSTOCK
         .export JT_WC, JT_RG
         .export JR_WAIT
+        .import JE_RECOVER
 
 ; -----------------------------------------------------------------------------
 ; JD_BANKSET - receive setup, once per transfer
@@ -196,7 +197,7 @@ JD_ACPSTOCK:
 ;   Writes:   JT_TERM (outer counter, overwritten by JT_RX).
 ;   Exit:     ready -> jmp JT_RX (returns to JR_ONE). Timeout (about 0.7 s) -> X restored,
 ;             return address dropped, STATUS bit 1 set and the bus released through stock
-;             csberr (cli, carry clear, dlabye's JD_RELEASE from main clears JFLAG bit 7), returning to ACPTR's caller.
+;             JE_RECOVER/csberr (cli, carry clear, dlabye's JD_RELEASE from main clears JFLAG bit 7), returning to ACPTR's caller.
 ;   Clobbers: A, X (X restored on timeout; JT_RX clobbers it otherwise, JR_MORE restores it).
 ; -----------------------------------------------------------------------------
 JR_WAIT:
@@ -213,6 +214,6 @@ JR_WL:
         pla
         pla                  ; drop the return into JR_ONE
         lda #$02             ; ST = 2 read timeout
-        jmp csberr
+        jmp JE_RECOVER       ; KERNAL-024: common recovery, ends in csberr
 JR_WGO:
         jmp JT_RX

@@ -74,10 +74,11 @@ class Send(unittest.TestCase):
         self.assertEqual(at(LBL['JS_ARMED'], 5), bytes([0xAD, 0x00, 0xDD, 0x29, 0x08]))
 
     def test_timeout_exit(self):
-        # last instruction of JS_ENTRY is jmp frmerr (ST=3, lines released, IRQs enabled)
-        f = LBL['frmerr']
+        # JS_ENTRY ends in lda #1 / jmp JE_RECOVER (ST=1 write timeout, bus released, pending byte
+        # dropped; KERNAL-024)
+        f = LBL["JE_RECOVER"]
         end = LBL['JS_BUSY'] + 10
-        self.assertEqual(at(end, 3), bytes([0x4C, f & 255, f >> 8]))
+        self.assertEqual(at(end, 5), bytes([0xA9, 0x01, 0x4C, f & 255, f >> 8]))
 
 
 if __name__ == '__main__':

@@ -166,6 +166,10 @@ jobs:
         name: JIFFY receive test (JiffyDOS drive case is SKIPPED without the secret)
         run: make recv-test
         continue-on-error: true
+      - id: errtest
+        name: JIFFY error recovery test (no drive ROM needed; JiffyDOS-drive fault injection is SKIPPED)
+        run: make jiffy-error-test
+        continue-on-error: true
       - id: dolffydos_baseline
         run: make dolffydos-baseline
         continue-on-error: true
