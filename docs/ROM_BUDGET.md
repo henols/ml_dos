@@ -143,3 +143,6 @@ The KEYS configuration (`make keys-config`) adds `KEYS_A` at `$F72F` (the mappin
 the default map) and `KEYS_B` at `$F76C` (the code, 100 bytes free, 77 used), both in free runs of the NOTAPE tape
 area. `wedge_basin` gets 2 bytes smaller (its `ldx`/`jsr nbasin` become one `jsr wedge_keys`). No vector changes.
 STOCK, wedge and defdev ROMs are byte-identical to before.
+
+`KEYS_A`/`KEYS_B` (KERNAL-036) and `UTIL_A`/`UTIL_B` (KERNAL-040) share the same free runs at `$F72F` and
+`$F76C`, so `-D KEYS` and `-D UTILS` cannot be combined in one build; each has its own opt-in config.
