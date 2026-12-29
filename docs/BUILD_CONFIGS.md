@@ -37,3 +37,8 @@ are currently byte-identical to STOCK. Feature code arrives in later items.
 ## JIFFY_SEND (KERNAL-021)
 `make jiffy-send-config` builds NOTAPE + `-D JIFFY_SEND` into `build/jiffy-send/` (8192 bytes,
 fast IEC send spliced into `isour`). See `IEC_SEND.md`.
+
+## DEFDEV (KERNAL-037)
+
+`make defdev-config` builds the wedge configuration with `-D DEFDEV` into `build/defdev/`: a default device for
+LOAD/SAVE/VERIFY without a device number. Label prefix `defdev_`; see `docs/DEFAULT_DEVICE.md`.

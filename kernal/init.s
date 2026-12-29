@@ -71,7 +71,11 @@ vectss	.word key,timb,nnmi
 .endif
 	.word nbsout,nstop,ngetin
 	.word nclall,timb ;goto break on a usrcmd jmp
+.ifdef DEFDEV
+	.word defdev_load,defdev_save
+.else
 	.word nload,nsave
+.endif
 vectse
 
 ; ramtas - memory size check and set

@@ -41,6 +41,10 @@
 .include "extensions/wedge.s"
 .endif
 
+.ifdef DEFDEV
+.include "extensions/defdev.s"
+.endif
+
 .ifdef JIFFY_SEND
 .include "jiffy/jiffy_send.s"
 .include "jiffy/jiffy_sendgate.s"

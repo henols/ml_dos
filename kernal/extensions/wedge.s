@@ -253,10 +253,14 @@ wedge_setdev:
         sta wedge_tmp
 wedge_sd1:
         lda wedge_tmp
+.ifdef DEFDEV
+        beq wedge_sd2       ; @0: no default device (stock LOAD/SAVE behaviour)
+.endif
         cmp #4
         bcc wedge_bad
         cmp #31
         bcs wedge_bad
+wedge_sd2:
         sta wedge_dev
         rts
 wedge_bad:
