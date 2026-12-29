@@ -17,4 +17,4 @@ Update a pin deliberately: `git -C references/<name> checkout <rev>`, then commi
 
 ## Analysis documents
 
-- [Meatloaf protocol analysis](../docs/MEATLOAF_PROTOCOL.md) and [hardware test plan](../docs/MEATLOAF_TEST_PLAN.md) (pinned `meatloaf` @ `1afd1c3`).
+- [Meatloaf protocol analysis](../docs/MEATLOAF_PROTOCOL.md) and [hardware test plan](../docs/MEATLOAF_TEST_PLAN.md) (pinned `meatloaf` @ `1afd1c3`); [Meatloaf command map](../docs/MEATLOAF.md).

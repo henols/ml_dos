@@ -202,3 +202,5 @@ execution (`RAMFUNC`), so it must be verified per board.
 No Meatloaf firmware modification is expected for the initial target. Detection, byte-mode LOAD and SAVE
 framing and EOI line up with what the DolffyDOS-derived KERNAL does. The remaining unknowns (timing margin,
 block mode, network stall behaviour) are covered by [MEATLOAF_TEST_PLAN.md](MEATLOAF_TEST_PLAN.md).
+
+Command-level mapping (CD, mount, RTC, version, unsupported features): [MEATLOAF.md](MEATLOAF.md).

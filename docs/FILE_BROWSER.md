@@ -36,8 +36,9 @@ Build: `make fbrowser`. Test: `make fbrowser-test` (VICE, true 1541). Start: `LO
 
 ## Assumptions / not verified
 
-- Meatloaf parent navigation (`CD:..`, fallback `CD:_`) and mount syntax are unverified: `references/meatloaf`
-  is empty here. Cover with the hardware cases below.
+- Meatloaf parent navigation (`CD:..`, fallback `CD:_`) and mount syntax (`CD:<image>`) exist in the pinned firmware
+  (see [MEATLOAF.md](MEATLOAF.md)); behaviour of `CD:..` outside VDrive mode and on hardware stays unverified.
+  Cover with the hardware cases below.
 - Machine-code PRGs are not auto-started (SYS hint only); an open product decision.
 - JiffyDOS drives lose a byte on non-LOAD receives (COMPAT_MATRIX.md); listing on such drives is an
   expected failure.
