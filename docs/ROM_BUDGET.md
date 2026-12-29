@@ -107,6 +107,10 @@ The issue lists RS232 514 + RS232NMI 256 bytes as a potential saving. **Not conf
 
 Do not count these bytes until a separate change is approved.
 
+The evaluation (KERNAL-032) is in [removals/](removals/README.md): `make removal-eval` measures the
+reclaimable bytes per candidate (RS232 net 738 bytes, since `nmi`, `timb` and `prend` must stay), and
+one decision document per proposed removal awaits explicit approval.
+
 ### Fast receive linked (KERNAL-020)
 
 In the NOTAPE JIFFY config the receive code uses part of the JIFFYROM area: `JIFFY_JDBANK` $F92F (35 bytes),
