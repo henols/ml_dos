@@ -46,3 +46,16 @@ debug console line (`IECBusHandler.cpp:2117`: stage, timeouts, flags) after any 
 - Interoperability differences: T-DET-4, T-LOAD-B, T-MULTI.
 - Network stalls: T-STALL.
 - Stop condition: any failure that needs a Meatloaf change is reported against the pinned SHA before work continues.
+
+## 5. External utility launcher (KERNAL-040)
+
+Hardware cases, CI reports SKIPPED, never PASS. The VICE tests (`make util-test`) use a 1541 and the file names
+`/SYSTEM/<NAME>.PRG`, which a 1541 accepts as a plain 16-character name.
+
+| ID | Action | Expected | Notes |
+|---|---|---|---|
+| T-UTIL-1 | `@!BROWSER` with `/system/browser.prg` on the SD card | utility runs, returns to `READY.` | path and case handling of Meatloaf for `/system/x.prg` (PETSCII upper case sent) |
+| T-UTIL-2 | `@!NOPE` | `?FILE NOT FOUND ERROR` within the Meatloaf timeout (10 s), prompt returns | |
+| T-UTIL-3 | SD card missing | `?FILE NOT FOUND ERROR` or `?DEVICE NOT PRESENT`, prompt returns, no hang | |
+| T-UTIL-4 | Replace `/system/browser.prg` on the card, run again | new behaviour, no ROM change | |
+| T-UTIL-5 | 8 character name, upper and lower case | found; record whether Meatloaf matches case-insensitively | |

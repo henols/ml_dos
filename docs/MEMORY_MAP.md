@@ -341,7 +341,7 @@ patch them; any extension that patches a vector must chain to the previous value
 | `$0801-(memsiz-1)` | BASIC | permanent | BASIC text, variables, arrays, strings. `memsiz` is `$A000` after reset |
 | RS232 buffers: 2 x 256 bytes below the former `memsiz` | KERNAL RS232 | until CLOSE | Allocated by OPEN of device 2 (`ribuf`/`robuf`, `memsiz` lowered by 512 bytes). A second OPEN keeps the existing buffers. Released by CLOSE/CLALL |
 | `$A000-$BFFF` | BASIC ROM (RAM underneath) | permanent | RAM under ROM is application-free but only reachable by banking |
-| `$C000-$CFFF` | none | | Application-free |
+| `$C000-$CFFF` | external utility (KERNAL-040) | until the next utility or reset | Free for applications. The launcher `@!<name>` (`make util-config` only) loads a utility here and calls `$C000`. See `docs/UTILITIES.md`. The launcher builds the file name in the cassette buffer at `$033C` |
 | `$D800-$DBFF` | VIC colour RAM | permanent | Colour nybbles (`viccol`) |
 
 ## Hardware registers

@@ -129,3 +129,10 @@ at fixed addresses in `rom-jiffy.cfg`; `make jiffy-send-config` runs the budget 
 The DEFDEV configuration (`make defdev-config`) adds the `DEFDEV` segment at `$FB6C` in the free tail of JIFFYROM
 (26 of 34 bytes) plus 2 bytes in the wedge's `wedge_setdev`. The vectss words for `iload`/`isave` change, checked with
 `--vector-override 28=defdev_load 30=defdev_save`. STOCK is unchanged.
+
+## KERNAL-040 external utility launcher
+
+The UTIL configuration (`make util-config`, `-D UTILS` on top of WEDGE and DEFDEV) adds two optional segments in
+gaps of the NOTAPE tape area: `UTIL_A` at `$F72F` (59 of 59 bytes) and `UTIL_B` at `$F76C` (100 of 100 bytes).
+Total 159 bytes of 160 budgeted, no new vectss change (the launcher hooks `wedge_jcmd`, 0 extra bytes in WEDGE_A).
+No bytes of the JIFFYROM region are used. STOCK is unchanged. The sizes are in `build/util/rom.map`.

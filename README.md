@@ -19,7 +19,7 @@ derived from [wallneradam/dolffydos](https://github.com/wallneradam/dolffydos).
 | `kernal/jiffy/` | JiffyDOS-compatible fast IEC code |
 | `kernal/extensions/` | Optional Meatloaf extensions |
 | `references/` | Pinned read-only reference repositories (submodules) |
-| `test/`, `utilities/`, `tools/` | Tests, helper utilities, build tools |
+| `test/`, `utilities/`, `tools/` | Tests, helper utilities, build tools. External utility launcher: `docs/UTILITIES.md` |
 | `docs/` | Specification, upstream record, conventions |
 | `.devcontainer/` | Dev environment |
 | `.github/workflows/` | CI (`build.yml`); uses only the C64 and 1541 ROMs |
