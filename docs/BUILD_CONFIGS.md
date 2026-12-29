@@ -42,3 +42,9 @@ fast IEC send spliced into `isour`). See `IEC_SEND.md`.
 
 `make defdev-config` builds the wedge configuration with `-D DEFDEV` into `build/defdev/`: a default device for
 LOAD/SAVE/VERIFY without a device number. Label prefix `defdev_`; see `docs/DEFAULT_DEVICE.md`.
+
+## KEYS (KERNAL-036)
+
+`make keys-config` builds the wedge configuration with `-D KEYS` into `build/keys/`: F1..F8 type a configured text
+at the BASIC prompt. The mapping is `kernal/extensions/keymap/keymap.inc`; `make keys-config KEYMAP_DIR=<dir>` uses
+the `keymap.inc` of another directory. See `docs/KEYBOARD_SHORTCUTS.md`.

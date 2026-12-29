@@ -33,3 +33,5 @@ Status, commands and device selection work on both drive types.
 ## Memory/ROM
 Uses $0200-$0250 (input buffer), $0313. Code is in WEDGE_A/B/C/E segments of `rom-jiffy.cfg`
 in free NOTAPE space; `rom_budget.py --vector-override 16=wedge_basin` allows the one vectss change.
+
+Function key shortcuts that type wedge commands (`@$`, `@`, ...) are in `docs/KEYBOARD_SHORTCUTS.md` (`make keys-config`).

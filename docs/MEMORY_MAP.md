@@ -454,3 +454,8 @@ KERNAL-020 (fast receive) adds no RAM: it uses the existing `JT_TERM`, `JV`, `JC
 
 KERNAL-034/037 (wedge, default device): `$0313` is the default device number, written by the wedge's `@<n>` and, in the
 DEFDEV configuration, read by `defdev_load`/`defdev_save` (`docs/DEFAULT_DEVICE.md`). STOCK leaves it unused.
+
+## KERNAL-036 keyboard shortcuts (KEYS)
+
+No new RAM. `kernal/extensions/keys.s` reads `ndx` ($C6), `keyd` ($0277-$0280) and `xmax` ($0289), and writes `keyd`/`ndx`
+when it expands a function key; it uses the wedge's `wedge_tmp`/`wedge_tmp2` ($FC/$FD).
