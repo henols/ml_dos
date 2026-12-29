@@ -200,12 +200,17 @@ wedge_dir:
         jsr wedge_acptr
 wedge_l1:
         jsr wedge_stop
-        beq wedge_x
+        beq wedge_xb
         jsr wedge_acptr     ; link
         sta wedge_tmp
         jsr wedge_acptr
         ora wedge_tmp
-        beq wedge_x
+        sta wedge_tmp
+        lda status
+        and #$bf            ; bus error or timeout (not EOI): stop, still close the channel
+        bne wedge_xb
+        lda wedge_tmp
+        beq wedge_xb
         jsr wedge_acptr     ; blocks
         tax
         jsr wedge_acptr
@@ -219,11 +224,15 @@ wedge_l2:
         lda status
         and #$bf            ; anything but EOF: give up
         beq wedge_l2
+wedge_xb:
+        jmp wedge_x
+        .segment "WEDGE_C"
 wedge_x:
         jsr wedge_untlk
         lda #$e0            ; channel 0, close
         jsr wedge_open
         jmp wedge_unlsn
+        .segment "WEDGE_B"
 wedge_cr:
         lda #13
         jsr wedge_chrout

@@ -31,6 +31,7 @@ change is part of the initial target; a failing case is a finding to record, not
 | T-ATN | Press RESTORE/abort or send ATN mid-transfer | bus returns to idle, no hang | ATN abort |
 | T-STALL | HTTP file with server delay 1 s, 5 s, 12 s | recorded outcome (host timeout, status text, or success) | stalls |
 | T-HOT | Power-cycle Meatloaf with C64 on, then load | recovers | reset |
+| T-DIR-WEDGE | `@$`, `@$:A*`, RUN/STOP during `@$` | listing, filter honored, cancel returns bus to idle, BASIC program intact | wedge directory; hardware only, CI reports SKIPPED |
 | T-MULTI | Second device on bus (real 1541 as 9) | no interference | bus sharing |
 
 ## 3. Logging

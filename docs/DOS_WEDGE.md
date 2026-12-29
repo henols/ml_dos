@@ -14,6 +14,7 @@ config contain no wedge code. BASIC ROM sources are untouched.
 |---|---|
 | `@` | print drive status |
 | `@$` | directory (channel 0, program memory untouched, no LOAD) |
+| `@$:AL*` | directory with a drive-side filter (everything after `$` is passed as the channel-0 name) |
 | `@<n>` | set default device, 4..30 (stored in $0313; 0 = 8; with `-D DEFDEV` `@0` clears it, see [DEFAULT_DEVICE.md](DEFAULT_DEVICE.md)); else `?ILLEGAL DEVICE NUMBER` |
 | `@<cmd>` | send DOS command on channel 15, print status unless OK |
 | `@HELP` | list commands |
@@ -23,6 +24,8 @@ pass through unchanged. `tools/wedge-check.py` verifies the hard-coded stock add
 Absent device: `?DEVICE NOT PRESENT`.
 
 ## Known limitation
+`@$` reads the listing as a record stream and stops on a bus error or on RUN/STOP; every exit untalks and closes channel 0, so BASIC program, variables and open files are unchanged. Empty, large (100+ files) and filtered listings are covered by `make wedge-test`.
+
 `@$` against a JiffyDOS drive fails because of the pre-existing defect in docs/COMPAT_MATRIX.md (the jiffy KERNAL loses a byte on non-LOAD receives from a JiffyDOS drive). The test reports it as EXPECTED FAIL and turns into a FAIL once that defect is fixed.
 Status, commands and device selection work on both drive types.
 
