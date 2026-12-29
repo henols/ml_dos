@@ -67,6 +67,8 @@ jiffy-send-config: all
 	test `wc -c < build/jiffy-send/kernal.bin` -eq 8192
 	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/jiffy-send/rom.map --bin build/jiffy-send/kernal.bin --labels build/jiffy-send/rom.lbl --check
 
+KEYMAP_DIR ?= kernal/extensions/keymap
+
 wedge-config: all
 	mkdir -p build/wedge
 	ca65 -g -D NOTAPE -D JIFFY_SEND basic/basic.s -o build/wedge/basic.o
@@ -123,6 +125,25 @@ util-config: all
 	test `wc -c < build/util/kernal.bin` -eq 8192
 	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/util/rom.map --bin build/util/kernal.bin --labels build/util/rom.lbl --vector-override 16=wedge_basin --vector-override 28=defdev_load --vector-override 30=defdev_save --check
 	python3 tools/wedge-check.py build/util/rom.lbl
+
+keys-config: all
+	mkdir -p build/keys
+	ca65 -g -D NOTAPE -D JIFFY_SEND basic/basic.s -o build/keys/basic.o
+	python3 tools/gen-stock-syms.py rom.txt kernal.bin build/keys/stock_syms.inc
+	ca65 -g -D NOTAPE -D JIFFY_DETECT -D JIFFY_ACPTR -D JIFFY_SEND -D WEDGE -D KEYS -I $(KEYMAP_DIR) kernal/kernal.s -o build/keys/kernal.o
+	ca65 -g -D JIFFY_DETECT_LISTEN -I kernal/jiffy -I build/keys kernal/jiffy/jiffy_detect.s -o build/keys/jiffy_detect.o
+	ca65 -g -I kernal/jiffy -I build/keys kernal/jiffy/jiffy_recv.s -o build/keys/jiffy_recv.o
+	ca65 -g -I kernal/jiffy -I build/keys kernal/jiffy/jiffy_error.s -o build/keys/jiffy_error.o
+	cd build/keys && ld65 -C ../../rom-jiffy.cfg -o rom.bin -m rom.map -Ln rom.lbl basic.o kernal.o jiffy_detect.o jiffy_recv.o jiffy_error.o
+	cd build/keys && if [ "$$(crc32 basic.bin)" = cfdebff8 ]; then \
+		python3 ../../checksum.py --old basic.bin 0xa0 0x1f52; \
+	else \
+		python3 ../../checksum.py --new basic.bin 0xa0 0x1f52; \
+	fi
+	python3 tools/notape-balance.py build/keys/kernal.bin kernal.bin
+	test `wc -c < build/keys/kernal.bin` -eq 8192
+	python3 tools/rom_budget.py --cfg rom-jiffy.cfg --map build/keys/rom.map --bin build/keys/kernal.bin --labels build/keys/rom.lbl --vector-override 16=wedge_basin --check
+	python3 tools/wedge-check.py build/keys/rom.lbl
 
 jiffy-send-test: jiffy-send-config
 	python3 test/test_jiffy_send.py
@@ -274,7 +295,7 @@ api-test: all jiffy-config jiffy-send-config
 	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 
-.PHONY: util-config util-test fbrowser fbrowser-test defdev-config defdev-test wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: keys-config keys-test util-config util-test fbrowser fbrowser-test defdev-config defdev-test wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
 
@@ -283,6 +304,9 @@ util-test: util-config
 
 wedge-test: wedge-config
 	python3 test/test_wedge_vice.py
+
+keys-test: keys-config
+	python3 test/test_keys_vice.py
 
 defdev-test: defdev-config
 	python3 test/test_defdev_vice.py

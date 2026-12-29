@@ -136,3 +136,10 @@ The UTIL configuration (`make util-config`, `-D UTILS` on top of WEDGE and DEFDE
 gaps of the NOTAPE tape area: `UTIL_A` at `$F72F` (59 of 59 bytes) and `UTIL_B` at `$F76C` (100 of 100 bytes).
 Total 159 bytes of 160 budgeted, no new vectss change (the launcher hooks `wedge_jcmd`, 0 extra bytes in WEDGE_A).
 No bytes of the JIFFYROM region are used. STOCK is unchanged. The sizes are in `build/util/rom.map`.
+
+## KERNAL-036 keyboard shortcuts
+
+The KEYS configuration (`make keys-config`) adds `KEYS_A` at `$F72F` (the mapping table, 59 bytes free, 35 used by
+the default map) and `KEYS_B` at `$F76C` (the code, 100 bytes free, 77 used), both in free runs of the NOTAPE tape
+area. `wedge_basin` gets 2 bytes smaller (its `ldx`/`jsr nbasin` become one `jsr wedge_keys`). No vector changes.
+STOCK, wedge and defdev ROMs are byte-identical to before.

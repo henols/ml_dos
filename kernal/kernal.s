@@ -49,6 +49,13 @@
 .include "extensions/utils.s"
 .endif
 
+.ifdef KEYS
+.ifndef WEDGE
+.error "KEYS needs WEDGE (make keys-config)"
+.endif
+.include "extensions/keys.s"
+.endif
+
 .ifdef JIFFY_SEND
 .include "jiffy/jiffy_send.s"
 .include "jiffy/jiffy_sendgate.s"

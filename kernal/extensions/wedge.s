@@ -54,8 +54,12 @@ wedge_basin:
         lda $0106,x
         cmp #>wedge_ret
         bne wedge_px
+.ifdef KEYS
+        jsr wedge_keys      ; F1..F8 shortcut (KERNAL-036); restores X and continues into nbasin
+.else
         ldx wedge_tmp
         jsr nbasin
+.endif
         cmp #'@'
         beq wedge_run
         clc
