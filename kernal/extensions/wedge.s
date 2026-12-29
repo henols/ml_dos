@@ -133,7 +133,11 @@ wedge_jst:
 wedge_jdir:
         jmp wedge_dir
 wedge_jcmd:
+.ifdef UTILS
+        jmp util_dispatch   ; "@!name" launches a utility, anything else is a DOS command
+.else
         jmp wedge_cmd
+.endif
 
 wedge_txt:
         .byte "@ STATUS", 13, "@$ DIRECTORY", 13, "@N DEVICE", 13, "@CMD DOS CMD", 13, 0
