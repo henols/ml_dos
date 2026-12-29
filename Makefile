@@ -169,6 +169,13 @@ rom-budget: all
 budget-test:
 	python3 test/test_rom_budget.py -v
 
+removal-eval: all jiffy-config
+	mkdir -p build
+	python3 tools/removal_eval.py --check | tee build/removal-eval.txt
+
+removal-test: all jiffy-config
+	python3 test/test_removal_docs.py -v
+
 notape-test: all jiffy-config
 	python3 test/test_notape.py -v
 	python3 test/test_notape_vice.py -v
@@ -295,7 +302,7 @@ api-test: all jiffy-config jiffy-send-config
 	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 
-.PHONY: keys-config keys-test util-config util-test fbrowser fbrowser-test defdev-config defdev-test wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: keys-config keys-test util-config util-test fbrowser fbrowser-test defdev-config defdev-test wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test removal-eval removal-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
 
