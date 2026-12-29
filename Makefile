@@ -255,7 +255,7 @@ api-test: all jiffy-config jiffy-send-config
 	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 
-.PHONY: defdev-config defdev-test wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: fbrowser fbrowser-test defdev-config defdev-test wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
 
@@ -264,3 +264,14 @@ wedge-test: wedge-config
 
 defdev-test: defdev-config
 	python3 test/test_defdev_vice.py
+
+# KERNAL-041: stand-alone file browser PRG (no ROM change). See docs/FILE_BROWSER.md.
+fbrowser: build/fbrowser/fb.prg
+
+build/fbrowser/fb.prg: utilities/fbrowser/fb.s utilities/fbrowser/fb.cfg
+	mkdir -p build/fbrowser
+	ca65 -g utilities/fbrowser/fb.s -o build/fbrowser/fb.o
+	ld65 -C utilities/fbrowser/fb.cfg -m build/fbrowser/fb.map -o $@ build/fbrowser/fb.o
+
+fbrowser-test: fbrowser
+	python3 test/test_fbrowser_vice.py
