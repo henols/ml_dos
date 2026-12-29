@@ -451,3 +451,6 @@ is merged (`docs/CONVENTIONS.md`).
 
 KERNAL-020 (fast receive) adds no RAM: it uses the existing `JT_TERM`, `JV`, `JC`, `JPARK`, `JEDGE`, `JRX` scratch at
 `$0334-$033A` and `JFLAG` (`$9E` bit 7) as listed above. `JD_RELEASE` clears `JFLAG` bit 7 at UNLSN/UNTLK.
+
+KERNAL-034/037 (wedge, default device): `$0313` is the default device number, written by the wedge's `@<n>` and, in the
+DEFDEV configuration, read by `defdev_load`/`defdev_save` (`docs/DEFAULT_DEVICE.md`). STOCK leaves it unused.

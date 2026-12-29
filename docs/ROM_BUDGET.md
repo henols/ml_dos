@@ -123,3 +123,9 @@ KERNAL-013 (a dependency of this card) left no output in the repository; this wo
 ## JIFFY_SEND (KERNAL-021)
 The send code lives in the NOTAPE `JIFFYROM` region ($F92F-$FB8D, 607 bytes) with segments placed
 at fixed addresses in `rom-jiffy.cfg`; `make jiffy-send-config` runs the budget check on it.
+
+## KERNAL-037 default device
+
+The DEFDEV configuration (`make defdev-config`) adds the `DEFDEV` segment at `$FB6C` in the free tail of JIFFYROM
+(26 of 34 bytes) plus 2 bytes in the wedge's `wedge_setdev`. The vectss words for `iload`/`isave` change, checked with
+`--vector-override 28=defdev_load 30=defdev_save`. STOCK is unchanged.

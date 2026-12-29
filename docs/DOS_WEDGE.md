@@ -14,7 +14,7 @@ config contain no wedge code. BASIC ROM sources are untouched.
 |---|---|
 | `@` | print drive status |
 | `@$` | directory (channel 0, program memory untouched, no LOAD) |
-| `@<n>` | set default device, 4..30 (stored in $0313; 0 = 8); else `?ILLEGAL DEVICE NUMBER` |
+| `@<n>` | set default device, 4..30 (stored in $0313; 0 = 8; with `-D DEFDEV` `@0` clears it, see [DEFAULT_DEVICE.md](DEFAULT_DEVICE.md)); else `?ILLEGAL DEVICE NUMBER` |
 | `@<cmd>` | send DOS command on channel 15, print status unless OK |
 | `@HELP` | list commands |
 
