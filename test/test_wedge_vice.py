@@ -37,6 +37,26 @@ def run(v, line, secs=4):
     return v.screen_text()
 
 
+def many_files(img, names):
+    """Write one tiny PRG per name into the (formatted) image."""
+    tmp = img + ".prg"
+    with open(tmp, "wb") as f:
+        f.write(b"\x01\x08\x00")
+    args = ["-attach", img]
+    for n in names:
+        args += ["-write", tmp, n]
+    disk._c1541(*args)
+    os.remove(tmp)
+
+
+def session_names(names, extra=None):
+    d, img, _ = tempfile.TemporaryDirectory(), None, None
+    img = os.path.join(d.name, "w.d64")
+    disk.make_disk(img, b"", "wedgedisk")
+    many_files(img, names)
+    return d, img, Vice(disk=img, kernal=KERNAL, extra_args=extra)
+
+
 class Wedge(unittest.TestCase):
     extra = None
 
@@ -69,6 +89,93 @@ class Wedge(unittest.TestCase):
         scr = self.with_vice(lambda v: run(v, "@$"))
         self.assertIn("WEDGEDISK", scr.upper())
         self.assertIn("BLOCKS FREE", scr.upper())
+
+    def with_names(self, names, fn):
+        d, img, v = session_names(names, self.extra)
+        try:
+            return fn(v)
+        finally:
+            v.close()
+            d.cleanup()
+
+    def _expect_dir_fail(self, fn):
+        if isinstance(self, WedgeJiffyDrive):
+            try:
+                fn()
+            except AssertionError:
+                raise unittest.SkipTest("EXPECTED FAIL: JiffyDOS-drive byte-loss defect (COMPAT_MATRIX.md)")
+            self.fail("JiffyDOS-drive directory now works: remove the known-defect guard")
+        fn()
+
+    @need
+    def test_directory_empty(self):
+        def chk():
+            scr = self.with_vice(lambda v: run(v, "@$")).upper()
+            self.assertIn("WEDGEDISK", scr)
+            self.assertIn("664 BLOCKS FREE", scr)
+        self._expect_dir_fail(chk)
+
+    @need
+    def test_directory_filter(self):
+        def chk():
+            scr = self.with_names(["alpha", "beta", "alps"], lambda v: run(v, "@$:AL*", 5)).upper()
+            self.assertIn("ALPHA", scr)
+            self.assertIn("ALPS", scr)
+            self.assertNotIn("BETA", scr)
+        self._expect_dir_fail(chk)
+
+    @need
+    def test_directory_large(self):
+        names = ["file%03d" % i for i in range(100)]
+
+        def go(v):
+            v.type_line('10 PRINT "HI"')
+            v.free_run(1)
+            before = v.memget(TXTTAB, VARTAB + 1)
+            scr = run(v, "@$", 40)
+            return before, v.memget(TXTTAB, VARTAB + 1), scr.upper()
+
+        def chk():
+            before, after, scr = self.with_names(names, go)
+            self.assertIn("FILE099", scr)
+            self.assertIn("BLOCKS FREE", scr)
+            self.assertEqual(before, after)
+        self._expect_dir_fail(chk)
+
+    @need
+    def test_directory_keeps_channel_state(self):
+        # KERNAL file tables and I/O defaults are not touched by the raw-IEC listing
+        def go(v):
+            v.free_run(1)
+            a = (v.memget(0x98, 0x99), v.memget(0x99, 0x9A), v.memget(0x0259, 0x0262))
+            run(v, "@$", 5)
+            b = (v.memget(0x98, 0x99), v.memget(0x99, 0x9A), v.memget(0x0259, 0x0262))
+            return a, b
+        a, b = self.with_vice(go)
+        self.assertEqual(a, b)
+
+    @need
+    def test_directory_run_stop(self):
+        names = ["file%03d" % i for i in range(100)]
+        stop_irq = bytes.fromhex("a97f8591ad0ddc4c81ea")  # lda #$7f sta $91 lda $dc0d jmp $ea81
+
+        def go(v):
+            v.free_run(1)
+            v.memset(0xC000, stop_irq)
+            v.memset(0x0314, b"\x00\xc0")  # IRQ holds RUN/STOP down
+            v.type_line("@$")
+            v.free_run(4)
+            v.memset(0x0314, b"\x31\xea")
+            v.free_run(1)
+            cancelled = v.screen_text().upper()
+            full = run(v, "@$", 40).upper()
+            return cancelled, full
+
+        def chk():
+            cancelled, full = self.with_names(names, go)
+            self.assertNotIn("BLOCKS FREE", cancelled)
+            self.assertIn("BLOCKS FREE", full)
+        self._expect_dir_fail(chk)
 
     @need
     def test_command_error_and_device(self):
