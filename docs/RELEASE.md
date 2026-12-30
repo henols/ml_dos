@@ -13,8 +13,8 @@ The same commands work on a machine that has the tools and the licensed JiffyDOS
    `RELTEST_ARGS="--no-require-jiffy"` is for local work only: `make release` refuses that report.
 2. `make release`: refuses unless the report passed for the commit that is checked out, builds all
    configurations twice (the images must be identical), and writes `build/release/<tag-or-describe>/`.
-   It refuses a dirty tree. `REL_ARGS=--allow-dirty` makes a local bundle named `...-dirty`;
-   with it the gate is not required if you call `python3 tools/release.py --allow-dirty` directly.
+   It refuses a dirty tree. `REL_ARGS=--allow-dirty` makes a local bundle named `...-dirty`; the gate is
+   still required. For a local bundle without the gate call `python3 tools/release.py --allow-dirty`.
 3. `make release-check`: checks the bundle again: no ROM image, every file in `SHA256SUMS`, hashes match
    `PROVENANCE.json`, bundle commit equals HEAD.
 4. Hardware: do `docs/HARDWARE_COMPAT.md` and write the results in the table. Until then the release notes
