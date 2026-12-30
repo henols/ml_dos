@@ -26,3 +26,5 @@ Reference repositories (git submodules in references/, not part of the ROM; see 
 - IECDevice (dhansel): GPL-3.0
 
 Code from GPL reference repositories must not be copied into the ROM sources without a license review.
+
+A consolidated register of all third-party material is in `docs/PROVENANCE.md`.

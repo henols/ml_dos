@@ -57,6 +57,8 @@ jobs:
         run: make configs
       - id: unit
         run: make harness-test
+      - name: Documentation checks
+        run: make docs-check
       - name: JiffyDOS cycle budgets
         run: make jiffy-timing
         continue-on-error: true
