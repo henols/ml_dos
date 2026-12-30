@@ -110,7 +110,7 @@ wedge_sp:
 wedge_d1:
         sty wedge_pos
         cmp #0
-        beq wedge_jst
+        beq wedge_jcmd      ; an empty command: LISTEN finds out whether the device is there
         cmp #'$'
         beq wedge_jdir
         cmp #'0'
@@ -132,8 +132,6 @@ wedge_rts:
 
 wedge_jset:
         jmp wedge_setdev
-wedge_jst:
-        jmp wedge_cmd   ; an empty command: LISTEN finds out whether the device is there
 wedge_jdir:
         jmp wedge_dir
 wedge_jcmd:

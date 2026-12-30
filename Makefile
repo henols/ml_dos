@@ -166,6 +166,11 @@ rom-budget: all
 	mkdir -p build
 	python3 tools/rom_budget.py --check $(ROM_BUDGET_ARGS) | tee build/rom-budget.txt
 
+# ROM savings per configuration vs docs/rom-baseline.json (KERNAL-033). See docs/ROM_OPTIMIZATION.md.
+rom-savings: all jiffy-config jiffy-send-config wedge-config defdev-config util-config keys-config
+	python3 test/test_rom_savings.py
+	python3 tools/rom_savings.py --compare
+
 budget-test:
 	python3 test/test_rom_budget.py -v
 
@@ -302,7 +307,7 @@ api-test: all jiffy-config jiffy-send-config
 	python3 test/api_suite.py --kernal build/jiffy/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 	python3 test/api_suite.py --kernal build/jiffy-send/kernal.bin $(if $(API_ALLOW),--allow $(API_ALLOW))
 
-.PHONY: keys-config keys-test util-config util-test fbrowser fbrowser-test defdev-config defdev-test wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test removal-eval removal-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
+.PHONY: rom-savings keys-config keys-test util-config util-test fbrowser fbrowser-test defdev-config defdev-test wedge-config wedge-test jiffy-error-test api-test config configs config-test jiffy-port jiffy-timing jiffy-vice-test jiffy-config notape-test rom-budget budget-test removal-eval removal-test all clean tools-check dolffydos dolffydos-baseline vice-smoke baseline venv iec-test recv-test iec-trace harness-test compat-test regress stock-test layout-check ci-gate ci-guard memmap-check
 memmap-check: all
 	python3 tools/check-memory-map.py docs/MEMORY_MAP.md rom.txt
 
