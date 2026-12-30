@@ -1,0 +1,31 @@
+# Mandatory release test set (KERNAL-043). One line per step: <name> | <command>.
+# Read by tools/release_tests.py (`make release-tests`) and by docs/RELEASE.md. A step that fails or never
+# runs fails the release gate (tools/ci-report.py). compat-test runs with --require-jiffy, so a missing
+# JiffyDOS drive ROM fails it instead of being SKIPPED.
+#
+# Not in the set on purpose (non-blocking, as in CI): `dolffydos` reference build and `jiffy-timing`.
+tools-check       | make tools-check
+build             | make
+layout-check      | make layout-check LAYOUT_ARGS=--stock
+configs           | make configs
+harness-test      | make harness-test
+baseline          | make baseline
+vice-smoke        | make vice-smoke
+stock-test        | make stock-test
+api-test          | make api-test
+iec-test          | make iec-test
+recv-test         | make recv-test
+notape-test       | make notape-test
+budget-test       | make budget-test
+removal-test      | make removal-test
+jiffy-error-test  | make jiffy-error-test
+jiffy-send-test   | make jiffy-send-test
+jiffy-save-test   | make jiffy-save-test
+util-test         | make util-test
+wedge-test        | make wedge-test
+keys-test         | make keys-test
+defdev-test       | make defdev-test
+fbrowser-test     | make fbrowser-test
+dolffydos-baseline | make dolffydos-baseline
+compat-test       | make compat-test COMPAT_ARGS=--require-jiffy
+release-test | make release-test
