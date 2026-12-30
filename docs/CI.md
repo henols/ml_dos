@@ -7,7 +7,7 @@ Run the same steps locally with `make`.
 
 | Job | Runs on | Secrets | Result |
 |---|---|---|---|
-| `build-and-test` | every PR, push to `main`, tag, manual | none | Mandatory: `tools-check`, `make`, `layout-check --stock`, `harness-test`, `baseline`, `dolffydos-baseline`, `vice-smoke`, `stock-test`, `api-test` (public KERNAL API, KERNAL-025), `iec-test` (1541 only). `make dolffydos` (plain DolffyDOS reference) runs but is non-blocking and not part of the gate. The job installs the C64 and 1541 VICE ROMs first (the Ubuntu package ships none). Any failure fails the job. |
+| `build-and-test` | every PR, push to `main`, tag, manual | none | Mandatory: `tools-check`, `make`, `layout-check --stock`, `harness-test`, `docs-check` (documentation links and sections, KERNAL-042), `baseline`, `dolffydos-baseline`, `vice-smoke`, `stock-test`, `api-test` (public KERNAL API, KERNAL-025), `iec-test` (1541 only). `make dolffydos` (plain DolffyDOS reference) runs but is non-blocking and not part of the gate. The job installs the C64 and 1541 VICE ROMs first (the Ubuntu package ships none). Any failure fails the job. |
 | `jiffydos` | not fork PRs | `JIFFYDOS_DRIVE_ROM_B64` (base64 of the licensed JiffyDOS 1541 ROM) | Runs the `jiffy-serial` tests. Without the secret they are reported **SKIPPED**, never PASS. A run that fails fails the job. |
 | `release-validation` | tags `v*`, `release/*`, manual with `release=true` | same secret | Fails at once if the secret is missing. Gate runs with `--require-jiffy`: `jiffy-serial` must PASS for PAL and NTSC. |
 

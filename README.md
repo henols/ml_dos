@@ -68,6 +68,7 @@ The results (registers, carry, ST, memory, disk data, drive messages) must equal
 
 ## Documents
 
+- [docs/README.md](docs/README.md): documentation index (install, build, commands, troubleshooting, protocols)
 - [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md): implementation specification
 - [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md): tools and versions
 - [docs/MEMORY_MAP.md](docs/MEMORY_MAP.md): memory map of the stock ROMs
