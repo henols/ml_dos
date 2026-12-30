@@ -70,6 +70,7 @@ The results (registers, carry, ST, memory, disk data, drive messages) must equal
 
 - [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md): implementation specification
 - [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md): tools and versions
+- [docs/RELEASE.md](docs/RELEASE.md): release validation, bundle, licensing ([RELEASE_LICENSING.md](docs/RELEASE_LICENSING.md)), hardware checklist ([HARDWARE_COMPAT.md](docs/HARDWARE_COMPAT.md))
 - [docs/MEMORY_MAP.md](docs/MEMORY_MAP.md): memory map of the stock ROMs
 - [baseline/README.md](baseline/README.md): stock ROM baseline
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md): development conventions

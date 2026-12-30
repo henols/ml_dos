@@ -333,3 +333,20 @@ build/fbrowser/fb.prg: utilities/fbrowser/fb.s utilities/fbrowser/fb.cfg
 
 fbrowser-test: fbrowser
 	python3 test/test_fbrowser_vice.py
+
+# KERNAL-043: release validation. See docs/RELEASE.md.
+# release-tests: every mandatory test of tools/release_tests.txt, then the gate (build/ci/report.json).
+# release: gate check, two builds (determinism), bundle in build/release/<id>/ (text, patches, utilities; no ROM image).
+# REL_ARGS=--allow-dirty for a local run. release-check verifies the latest bundle. release-test: unit tests of the tools.
+REL_ARGS ?=
+release-tests:
+	python3 tools/release_tests.py $(RELTEST_ARGS)
+release:
+	python3 tools/release.py --require-jiffy $(REL_ARGS)
+release-check:
+	python3 tools/release.py --check $(REL_ARGS)
+release-test:
+	python3 test/test_release_patch.py -v
+	python3 test/test_release.py -v
+
+.PHONY: release-tests release release-check release-test
