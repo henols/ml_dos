@@ -137,6 +137,8 @@ wedge_jdir:
 wedge_jcmd:
 .ifdef UTILS
         jmp util_dispatch   ; "@!name" launches a utility, anything else is a DOS command
+.elseif .defined(MLEXT)
+        jmp ml_dispatch     ; "@MOUNT" and friends (KERNAL-039), anything else is a DOS command
 .else
         jmp wedge_cmd
 .endif

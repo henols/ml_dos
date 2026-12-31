@@ -59,3 +59,17 @@ Hardware cases, CI reports SKIPPED, never PASS. The VICE tests (`make util-test`
 | T-UTIL-3 | SD card missing | `?FILE NOT FOUND ERROR` or `?DEVICE NOT PRESENT`, prompt returns, no hang | |
 | T-UTIL-4 | Replace `/system/browser.prg` on the card, run again | new behaviour, no ROM change | |
 | T-UTIL-5 | 8 character name, upper and lower case | found; record whether Meatloaf matches case-insensitively | |
+
+## 6. Wedge aliases (KERNAL-039)
+
+Hardware cases with `build/meatloaf/kernal.bin`; CI reports SKIPPED, never PASS. `make meatloaf-test` proves in VICE
+with a 1541 only what is sent, not what Meatloaf does with it.
+
+| ID | Action | Expected | Notes |
+|---|---|---|---|
+| T-ML-1 | `@MOUNT X.D64`, then `@$` | image entered, directory of the image | same as `@CD:X.D64` |
+| T-ML-2 | `@UMOUNT` | back in the parent directory | `CD:..`; fallback `CD:_` if `..` fails outside a virtual drive |
+| T-ML-3 | `@INFO` | status 73 with the firmware version | |
+| T-ML-4 | `@TIME` | status line with the date/time (`T-RA`) | record the format |
+| T-ML-5 | `@IP`, `@FAST`, `@FB` | `NOT SUPPORTED`, no bus traffic | |
+| T-ML-6 | `@MOUNTX`, `@CD:..` | reach Meatloaf unchanged | |

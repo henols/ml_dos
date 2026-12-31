@@ -150,3 +150,12 @@ STOCK, wedge and defdev ROMs are byte-identical to before.
 
 `KEYS_A`/`KEYS_B` (KERNAL-036) and `UTIL_A`/`UTIL_B` (KERNAL-040) share the same free runs at `$F72F` and
 `$F76C`, so `-D KEYS` and `-D UTILS` cannot be combined in one build; each has its own opt-in config.
+
+## KERNAL-039 Meatloaf wedge commands
+
+The MLEXT configuration (`make meatloaf-config`, `-D MLEXT` on top of WEDGE and DEFDEV) needs 227 bytes, more than
+the two fixed runs of UTILS/KEYS, so it uses six optional segments in free runs of the NOTAPE tape area: `ML_T`
+(the alias table) `$F72F` 56 bytes, `ML_A` `$F76C` 66, `ML_B` `$F7AE` 30, `ML_E` `$F7D2` 19, `ML_C` `$F7EC` 27,
+`ML_D` `$F819` 29. No JIFFYROM bytes, no vector change (it hooks `wedge_jcmd`, one `jmp` in place). STOCK and the
+other configurations are unchanged. MLEXT shares `$F72F`/`$F76C` with KEYS and UTILS, so it cannot be combined
+with them. Sizes are in `build/meatloaf/rom.map`.

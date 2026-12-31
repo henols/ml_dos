@@ -25,6 +25,7 @@ Run `make tools-check` to check the tools and record their versions in `build/to
 | `make defdev-config` | `build/defdev/` | Default device ([DEFAULT_DEVICE.md](DEFAULT_DEVICE.md)) |
 | `make util-config` | `build/util/` | Utility launcher ([UTILITIES.md](UTILITIES.md)) |
 | `make keys-config` | `build/keys/` | Function keys ([KEYBOARD_SHORTCUTS.md](KEYBOARD_SHORTCUTS.md)) |
+| `make meatloaf-config` | `build/meatloaf/` | Meatloaf wedge commands ([MEATLOAF_COMMANDS.md](MEATLOAF_COMMANDS.md)) |
 | `make fbrowser` | `fb.prg` | File browser ([FILE_BROWSER.md](FILE_BROWSER.md)) |
 
 Every ROM segment has 0 free bytes in the default layout; see [ROM_BUDGET.md](ROM_BUDGET.md) (`make rom-budget`).

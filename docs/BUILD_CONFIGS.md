@@ -48,3 +48,11 @@ LOAD/SAVE/VERIFY without a device number. Label prefix `defdev_`; see `docs/DEFA
 `make keys-config` builds the wedge configuration with `-D KEYS` into `build/keys/`: F1..F8 type a configured text
 at the BASIC prompt. The mapping is `kernal/extensions/keymap/keymap.inc`; `make keys-config KEYMAP_DIR=<dir>` uses
 the `keymap.inc` of another directory. See `docs/KEYBOARD_SHORTCUTS.md`.
+
+## MLEXT (KERNAL-039)
+
+`make meatloaf-config` builds the wedge and DEFDEV configuration with `-D MLEXT` into `build/meatloaf/`: the wedge
+learns `@MOUNT`, `@UMOUNT`, `@INFO`, `@TIME` (and the not-supported words `@IP`, `@FAST`, `@FB`). Code is
+`kernal/extensions/meatloaf.s` (label prefix `ml_`). Requires WEDGE; cannot be combined with `UTILS` or `KEYS`
+(they share the free runs at `$F72F`/`$F76C`; `kernal.s` stops with an error). The feature flag `CONFIG_MEATLOAF` is
+a different thing. See `docs/MEATLOAF_COMMANDS.md`.
