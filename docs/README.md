@@ -30,10 +30,14 @@ about real hardware say so explicitly (see [HARDWARE_TESTING.md](HARDWARE_TESTIN
 - [IEC_SEND.md](IEC_SEND.md), [IEC_STATE.md](IEC_STATE.md), [JIFFYDOS.md](JIFFYDOS.md), [JIFFY_EXTRACTION.md](JIFFY_EXTRACTION.md),
   [JIFFY_TIMING.md](JIFFY_TIMING.md), [PROTOCOL_TRACE.md](PROTOCOL_TRACE.md)
 - [MEATLOAF.md](MEATLOAF.md), [MEATLOAF_PROTOCOL.md](MEATLOAF_PROTOCOL.md): Meatloaf command abstraction and device-side protocol
-- [HARDWARE_TESTING.md](HARDWARE_TESTING.md), [MEATLOAF_TEST_PLAN.md](MEATLOAF_TEST_PLAN.md), [COMPAT_MATRIX.md](COMPAT_MATRIX.md)
+- [HARDWARE_TESTING.md](HARDWARE_TESTING.md), [HARDWARE_COMPAT.md](HARDWARE_COMPAT.md), [MEATLOAF_TEST_PLAN.md](MEATLOAF_TEST_PLAN.md), [COMPAT_MATRIX.md](COMPAT_MATRIX.md)
 
 ## Provenance and analysis
 
 - [PROVENANCE.md](PROVENANCE.md): register of every third-party source and licence
 - [JIFFY_PROVENANCE.md](JIFFY_PROVENANCE.md), [OPENROMS_ANALYSIS.md](OPENROMS_ANALYSIS.md)
 - `removals/`: proposals to remove stock code (each awaits explicit approval)
+
+## Also
+
+[RELEASE.md](RELEASE.md), [RELEASE_LICENSING.md](RELEASE_LICENSING.md)

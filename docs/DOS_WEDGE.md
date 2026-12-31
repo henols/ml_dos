@@ -18,6 +18,7 @@ config contain no wedge code. BASIC ROM sources are untouched.
 | `@<n>` | set default device, 4..30 (stored in $0313; 0 = 8; with `-D DEFDEV` `@0` clears it, see [DEFAULT_DEVICE.md](DEFAULT_DEVICE.md)); else `?ILLEGAL DEVICE NUMBER` |
 | `@<cmd>` | send DOS command on channel 15, print status unless OK |
 | `@HELP` | list commands |
+| `@MOUNT <x>`, `@UMOUNT`, `@INFO`, `@TIME`, `@IP`, `@FAST`, `@FB` | Meatloaf aliases (`make meatloaf-config` only, KERNAL-039, see MEATLOAF_COMMANDS.md) |
 | `@!<name>` | run the external utility `/SYSTEM/<NAME>.PRG` (`make util-config` only, KERNAL-040, see UTILITIES.md) |
 
 Direct mode is detected by the caller's return address of `inlin` (`nmain`+2, $A485); INPUT/GET

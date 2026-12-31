@@ -49,6 +49,19 @@
 .include "extensions/utils.s"
 .endif
 
+.ifdef MLEXT
+.ifndef WEDGE
+.error "MLEXT needs WEDGE (make meatloaf-config)"
+.endif
+.ifdef UTILS
+.error "MLEXT and UTILS share the free ROM runs $F72F/$F76C"
+.endif
+.ifdef KEYS
+.error "MLEXT and KEYS share the free ROM runs $F72F/$F76C"
+.endif
+.include "extensions/meatloaf.s"
+.endif
+
 .ifdef KEYS
 .ifndef WEDGE
 .error "KEYS needs WEDGE (make keys-config)"

@@ -23,6 +23,7 @@ Each configuration is a separate image. Pick one; they are not combined by a fla
 | Wedge plus default device for LOAD/SAVE | `make defdev-config` | `build/defdev/kernal.bin` |
 | Wedge, default device and `@!` utility launcher | `make util-config` | `build/util/kernal.bin` |
 | Wedge plus F-key shortcuts | `make keys-config` | `build/keys/kernal.bin` |
+| Wedge plus Meatloaf commands (`@MOUNT`, ...) | `make meatloaf-config` | `build/meatloaf/kernal.bin` |
 
 The BASIC image (`basic.bin`, 8,192 bytes) is unchanged in all of them. Details:
 [BUILD_CONFIGS.md](BUILD_CONFIGS.md), [ROM_COMPATIBILITY.md](ROM_COMPATIBILITY.md).

@@ -25,7 +25,7 @@ the IEC command channel (secondary address 15). The KERNAL-side sequence is the 
 
 The wedge (`@<cmd>`, [DOS_WEDGE.md](DOS_WEDGE.md)) and the file browser ([FILE_BROWSER.md](FILE_BROWSER.md))
 use exactly this. There is no probe for "does this drive support command X". The only signal is the
-status line after the command (section 4).
+status line after the command (section 4). With `make meatloaf-config` the wedge also accepts the aliases `@MOUNT`, `@UMOUNT`, `@INFO`, `@TIME` ([MEATLOAF_COMMANDS.md](MEATLOAF_COMMANDS.md)).
 
 Dispatch order in the firmware: `cmdMeatloafPrefix` first, then CBM DOS (`cmdCbm`), then SD2IEC
 (`cmdSd2iec`), then `cmdMeatloafExtended` (`meatloaf:D/cbm_dos.cpp:70`, `:92`, `:95`). A command that no
